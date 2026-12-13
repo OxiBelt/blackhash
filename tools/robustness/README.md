@@ -134,6 +134,14 @@ The Arm64 replay baselines carried forward the previously identical snapshots;
 the hosted Arm64 jobs check them. Smoke and full exact-overlap audits each
 checked 720,000 model-data records and found no exact matches.
 
+Suite 3 records source-identity changes from renaming the crate to
+`blackhash`; the search and measurement logic did not change. On Linux x86-64,
+the smoke gate against the remeasured parent and all four replay smoke gates
+passed with every metric unchanged; only the suite version, evaluation digest,
+and replay source digests changed. The Arm64 replay baselines carry forward
+the same snapshots; the hosted Arm64 jobs check them. The smoke exact-overlap
+audit checked 720,000 model-data records and found no exact matches.
+
 An optional PR can carry at most one candidate for each of `fast`, `balanced`,
 `thorough`, and `strict`. Put a version-1 `models/candidates/manifest.json` in
 the PR with a `candidates` array of objects containing `target`,
