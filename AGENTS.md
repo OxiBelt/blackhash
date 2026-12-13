@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-`string2fingerprint` is a Linux-only Rust library that scores untrusted text
+`blackhash` is a Linux-only Rust library that scores untrusted text
 per category for how malformed it looks or whether it attempts to escape its
 context. It fingerprints the input and runs a small 8-bit quantized network
 whose dot-product kernel is selected at run time from the CPU features.

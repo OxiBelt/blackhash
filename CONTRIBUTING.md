@@ -1,6 +1,6 @@
-# Contributing to string2fingerprint
+# Contributing to blackhash
 
-Thanks for helping improve `string2fingerprint`. This project is a Linux-only
+Thanks for helping improve `blackhash`. This project is a Linux-only
 Rust library that scores untrusted text with SIMD-accelerated fingerprinting. Changes
 that define how caller-controlled input is interpreted or how CPU-specific
 instructions are selected require focused tests and independent review.
@@ -136,7 +136,7 @@ python3 -B tools/release_contract.py stage "$version" "$(git rev-parse HEAD)" --
   cargo publish --dry-run --allow-dirty --locked --registry crates-io \
     --all-features --target-dir "$release_tmp/target"
 )
-sha256sum "$release_tmp/target/package/string2fingerprint-$version.crate"
+sha256sum "$release_tmp/target/package/blackhash-$version.crate"
 ```
 
 Compare both local digests with the draft workflow's verified digest before
@@ -144,7 +144,7 @@ upload. Use a short-lived crates.io API token and the same command from the
 staging directory with `--dry-run` removed. Revoke the token and remove the
 staging worktree with `git worktree remove --force "$release_tmp/stage"`.
 In the crate's Trusted Publishing settings, configure
-GitHub owner `OxiBelt`, repository `string2fingerprint`, workflow filename
+GitHub owner `OxiBelt`, repository `blackhash`, workflow filename
 `publish-crate.yml`, and environment `crates-io`. Enable Trusted Publishing
 Only. Publish the GitHub draft to verify the bootstrap checksum. The next
 release exercises the OIDC upload. See the [crates.io setup documentation](https://crates.io/docs/trusted-publishing).

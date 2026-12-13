@@ -2,7 +2,7 @@
 
 ## Scope and Support
 
-`string2fingerprint` is a Linux-only Rust library that scores untrusted text
+`blackhash` is a Linux-only Rust library that scores untrusted text
 for malformed content and escape attempts using SIMD fingerprinting. The
 [design document](docs/design.md) states the contracts that findings are
 assessed against. `main` is the development branch for triage and fixes.
@@ -37,7 +37,7 @@ exercise the scaffold. Evaluate each runtime boundary when it is implemented.
 
 ## Reporting a Vulnerability
 
-Use the [GitHub private vulnerability report form](https://github.com/OxiBelt/string2fingerprint/security/advisories/new).
+Use the [GitHub private vulnerability report form](https://github.com/OxiBelt/blackhash/security/advisories/new).
 If the form is unavailable, hold the details until a private route is
 available. Include the affected revision, platform and CPU features, relevant
 configuration, prerequisites, and observed impact. Share sanitized evidence
