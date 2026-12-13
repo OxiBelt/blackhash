@@ -9,7 +9,7 @@ Replace the dependency:
 
 ```toml
 [dependencies]
-blackhash = "0.1.0-beta.1"
+blackhash = "0.1.0-beta.2"
 ```
 
 Then replace `string2fingerprint::` with `blackhash::` in paths, and the
