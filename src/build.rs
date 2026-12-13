@@ -14,17 +14,17 @@
 //!
 //! ```toml
 //! [dependencies]
-//! string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint" }
+//! blackhash = { git = "https://github.com/OxiBelt/blackhash" }
 //!
 //! [build-dependencies]
-//! string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint", features = ["build"] }
+//! blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["build"] }
 //!
 //! # Cargo compiles build dependencies without optimization unless told
 //! # otherwise, which makes training many times slower.
-//! [profile.dev.package.string2fingerprint]
+//! [profile.dev.package.blackhash]
 //! opt-level = 3
 //!
-//! [profile.release.package.string2fingerprint]
+//! [profile.release.package.blackhash]
 //! opt-level = 3
 //! ```
 //!
@@ -37,7 +37,7 @@
 //! `build.rs`:
 //!
 //! ```no_run
-//! use string2fingerprint::build::{ModelBuild, Source};
+//! use blackhash::build::{ModelBuild, Source};
 //!
 //! fn main() -> Result<(), Box<dyn std::error::Error>> {
 //!     ModelBuild::new("waf")
@@ -51,9 +51,9 @@
 //! `src/main.rs`:
 //!
 //! ```ignore
-//! use string2fingerprint::Scorer;
+//! use blackhash::Scorer;
 //!
-//! let model = string2fingerprint::include_model!("waf").expect("the build script validated the model");
+//! let model = blackhash::include_model!("waf").expect("the build script validated the model");
 //! let scorer = Scorer::with_model(model);
 //! ```
 //!
@@ -83,7 +83,7 @@
 //!
 //! # Environment variables
 //!
-//! - `STRING2FINGERPRINT_MODEL_<NAME>` holds the path of a model file to
+//! - `BLACKHASH_MODEL_<NAME>` holds the path of a model file to
 //!   use in place of training. `<NAME>` is the name of the model in upper
 //!   case. A relative path is relative to the directory of the package. The
 //!   file is validated and written to `OUT_DIR` like a trained model, and
@@ -93,7 +93,7 @@
 //!   or without the data. An evaluation on held-out samples only means
 //!   something when that model was not trained on them, such as a model
 //!   that an earlier build of the same sources with the same seed trained.
-//! - `STRING2FINGERPRINT_TRAIN_THREADS` holds the number of threads to
+//! - `BLACKHASH_TRAIN_THREADS` holds the number of threads to
 //!   train with. Without it, the build uses
 //!   [`TrainConfig::threads`](crate::train::TrainConfig::threads) when
 //!   that is not 0, and otherwise the number of jobs of the Cargo build.
@@ -128,10 +128,10 @@ use crate::{CategorySet, Scorer, Thresholds};
 
 /// The prefix of the variable that names a model file to use in place of
 /// training.
-const MODEL_VARIABLE: &str = "STRING2FINGERPRINT_MODEL_";
+const MODEL_VARIABLE: &str = "BLACKHASH_MODEL_";
 
 /// The variable that holds the number of training threads.
-const THREADS_VARIABLE: &str = "STRING2FINGERPRINT_TRAIN_THREADS";
+const THREADS_VARIABLE: &str = "BLACKHASH_TRAIN_THREADS";
 
 /// The number of seconds of training after which the build warns that it
 /// may be compiled without optimization.
@@ -157,8 +157,8 @@ enum Format {
 /// the working directory of a build script.
 ///
 /// ```
-/// use string2fingerprint::Category;
-/// use string2fingerprint::build::Source;
+/// use blackhash::Category;
+/// use blackhash::build::Source;
 ///
 /// let benign = Source::benign_lines("data/benign.txt");
 /// let sql = Source::lines("data/sql.txt", Category::SqlInjection);
@@ -274,7 +274,7 @@ pub enum BuildError {
         /// What is wrong with it.
         error: DatasetError,
     },
-    /// The file named by `STRING2FINGERPRINT_MODEL_<NAME>` is not a model.
+    /// The file named by `BLACKHASH_MODEL_<NAME>` is not a model.
     Model {
         /// The file.
         path: PathBuf,
@@ -333,10 +333,10 @@ impl From<TrainError> for BuildError {
 /// The [module documentation](self) shows the whole setup.
 ///
 /// ```no_run
-/// use string2fingerprint::build::{ModelBuild, Source};
-/// use string2fingerprint::eval::Objective;
-/// use string2fingerprint::train::{Costs, TrainConfig};
-/// use string2fingerprint::{Threshold, Thresholds};
+/// use blackhash::build::{ModelBuild, Source};
+/// use blackhash::eval::Objective;
+/// use blackhash::train::{Costs, TrainConfig};
+/// use blackhash::{Threshold, Thresholds};
 ///
 /// let mut config = TrainConfig::default();
 /// config.costs = Costs::UNIFORM.benign(4.0);
@@ -361,7 +361,7 @@ impl From<TrainError> for BuildError {
 ///     let recall = evaluation.confusion(category, threshold).recall();
 ///     assert!(recall.is_none_or(|recall| recall >= 0.8), "{category}");
 /// }
-/// # Ok::<(), string2fingerprint::build::BuildError>(())
+/// # Ok::<(), blackhash::build::BuildError>(())
 /// ```
 #[derive(Clone, Debug)]
 #[must_use = "a model build does nothing until `run` is called"]
@@ -470,7 +470,7 @@ impl ModelBuild {
     /// not match it, such as a later major release. The requirement must
     /// match the version of the crate that runs the build, or the build
     /// fails before training. A model file that
-    /// `STRING2FINGERPRINT_MODEL_<NAME>` names keeps its own requirement.
+    /// `BLACKHASH_MODEL_<NAME>` names keeps its own requirement.
     pub fn library_requirement(mut self, requirement: VersionReq) -> Self {
         self.library_requirement = Some(requirement);
         self
@@ -630,7 +630,7 @@ impl ModelBuild {
                 }?;
                 let seconds = start.elapsed().as_secs();
                 lines.push(format!(
-                    "string2fingerprint: trained model `{}` on {} samples in {seconds} s, loss {:.5}",
+                    "blackhash: trained model `{}` on {} samples in {seconds} s, loss {:.5}",
                     self.name,
                     training.samples(),
                     trained.report().final_loss()
@@ -639,8 +639,8 @@ impl ModelBuild {
                     lines.push(format!(
                         "cargo::warning=training the model `{}` took {seconds} s. Cargo compiles \
                          build dependencies without optimization by default: set `opt-level = 3` \
-                         under `[profile.dev.package.string2fingerprint]` and \
-                         `[profile.release.package.string2fingerprint]` in the root manifest of \
+                         under `[profile.dev.package.blackhash]` and \
+                         `[profile.release.package.blackhash]` in the root manifest of \
                          the workspace",
                         self.name
                     ));
@@ -753,9 +753,7 @@ fn threads(
     let parse = |value: OsString| value.to_str().and_then(|text| text.trim().parse().ok());
     if let Some(value) = variable(THREADS_VARIABLE).filter(|value| !value.is_empty()) {
         return parse(value).filter(|&threads: &usize| threads > 0).ok_or(
-            BuildError::InvalidSetting(
-                "`STRING2FINGERPRINT_TRAIN_THREADS` is not a number above 0",
-            ),
+            BuildError::InvalidSetting("`BLACKHASH_TRAIN_THREADS` is not a number above 0"),
         );
     }
     if setting != 0 {
@@ -790,7 +788,7 @@ impl BuiltModel {
     }
 
     /// Returns the report of the training run, or `None` when the model
-    /// came from the file that `STRING2FINGERPRINT_MODEL_<NAME>` names.
+    /// came from the file that `BLACKHASH_MODEL_<NAME>` names.
     #[must_use]
     pub fn report(&self) -> Option<&TrainReport> {
         self.report.as_ref()
@@ -798,7 +796,7 @@ impl BuiltModel {
 
     /// Returns the number of samples that the model was trained on, without
     /// the held-out ones. It is 0 when the model came from the file that
-    /// `STRING2FINGERPRINT_MODEL_<NAME>` names.
+    /// `BLACKHASH_MODEL_<NAME>` names.
     #[must_use]
     pub fn training_samples(&self) -> usize {
         self.training_samples
@@ -1029,14 +1027,14 @@ mod tests {
         assert_eq!(
             directives,
             [
-                "cargo::rerun-if-env-changed=STRING2FINGERPRINT_MODEL_WAF".to_owned(),
-                "cargo::rerun-if-env-changed=STRING2FINGERPRINT_TRAIN_THREADS".to_owned(),
+                "cargo::rerun-if-env-changed=BLACKHASH_MODEL_WAF".to_owned(),
+                "cargo::rerun-if-env-changed=BLACKHASH_TRAIN_THREADS".to_owned(),
                 format!("cargo::rerun-if-changed={}", benign.display()),
                 format!("cargo::rerun-if-changed={}", labeled.display()),
             ]
         );
         assert_eq!(lines.len(), directives.len() + 1);
-        assert!(lines[4].starts_with("string2fingerprint: trained model `waf` on 80 samples"));
+        assert!(lines[4].starts_with("blackhash: trained model `waf` on 80 samples"));
     }
 
     #[test]
@@ -1167,7 +1165,7 @@ mod tests {
         let scratch = Scratch::new("prebuilt");
         let compact = scratch.file("compact.s2fp", EmbeddedModel::Compact.bytes());
         let compact = compact.to_str().unwrap();
-        let variables = [("STRING2FINGERPRINT_MODEL_MY_WAF2", compact)];
+        let variables = [("BLACKHASH_MODEL_MY_WAF2", compact)];
 
         // The training sources are not read, so they need not exist.
         let missing = ModelBuild::new("my_waf2")
@@ -1183,18 +1181,16 @@ mod tests {
             EmbeddedModel::Compact.bytes()
         );
         assert!(lines.contains(&format!("cargo::rerun-if-changed={compact}")));
-        assert!(
-            lines.contains(&"cargo::rerun-if-env-changed=STRING2FINGERPRINT_MODEL_MY_WAF2".into())
-        );
+        assert!(lines.contains(&"cargo::rerun-if-env-changed=BLACKHASH_MODEL_MY_WAF2".into()));
         // The replacement is never silent.
         assert!(lines.contains(&format!(
             "cargo::warning=the model `my_waf2` is the file {compact} that \
-             `STRING2FINGERPRINT_MODEL_MY_WAF2` names, not a model trained by this build"
+             `BLACKHASH_MODEL_MY_WAF2` names, not a model trained by this build"
         )));
 
         // An empty variable is like none, and held-out samples need the
         // sources even with a model file.
-        let (result, _) = execute(missing.clone(), &[("STRING2FINGERPRINT_MODEL_MY_WAF2", "")]);
+        let (result, _) = execute(missing.clone(), &[("BLACKHASH_MODEL_MY_WAF2", "")]);
         assert!(matches!(result, Err(BuildError::Io { .. })));
         let (result, _) = execute(missing.clone().hold_out(0.5), &variables);
         assert!(matches!(result, Err(BuildError::Io { .. })));
@@ -1217,7 +1213,7 @@ mod tests {
 
         // A file that is not a model fails the build.
         let broken = scratch.file("broken.s2fp", b"S2FP");
-        let variables = [("STRING2FINGERPRINT_MODEL_MY_WAF2", broken.to_str().unwrap())];
+        let variables = [("BLACKHASH_MODEL_MY_WAF2", broken.to_str().unwrap())];
         let (result, _) = execute(missing, &variables);
         assert!(matches!(result, Err(BuildError::Model { path, .. }) if path == broken));
     }
@@ -1371,7 +1367,7 @@ mod tests {
         }
         let (result, lines) = execute(
             build(&scratch, "m", 4),
-            &[("STRING2FINGERPRINT_MODEL_M", "a\ncargo::warning=injected")],
+            &[("BLACKHASH_MODEL_M", "a\ncargo::warning=injected")],
         );
         assert!(matches!(result, Err(BuildError::InvalidSetting(_))));
         assert!(lines.is_empty());
@@ -1489,10 +1485,7 @@ mod tests {
             assert_eq!(error.to_string(), message);
             assert!(error.source().is_none());
         }
-        assert_eq!(
-            model_variable("my_waf_2"),
-            "STRING2FINGERPRINT_MODEL_MY_WAF_2"
-        );
+        assert_eq!(model_variable("my_waf_2"), "BLACKHASH_MODEL_MY_WAF_2");
         assert_eq!(Source::corpus("a/b.bin").path(), Path::new("a/b.bin"));
     }
 }

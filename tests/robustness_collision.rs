@@ -1,6 +1,6 @@
 //! Verifies the hashed feature collision used by the synthetic E9 challenge.
 
-use string2fingerprint::fingerprint::{Section, ngrams, shape_class};
+use blackhash::fingerprint::{Section, ngrams, shape_class};
 
 fn shape_trigram_feature(input: &[u8; 3]) -> usize {
     ngrams(input)

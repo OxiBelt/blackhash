@@ -120,7 +120,7 @@ impl Detection {
     /// [`Threshold::ALWAYS`] flags the selected category on a short input.
     ///
     /// ```
-    /// use string2fingerprint::{Category, Detector, Scores, Threshold};
+    /// use blackhash::{Category, Detector, Scores, Threshold};
     ///
     /// let detector = Detector::builder()
     ///     .threshold(Threshold::NEVER)
@@ -129,7 +129,7 @@ impl Detection {
     /// let decision = detector.detect(b"");
     /// assert_eq!(decision.scores(), Scores::ZERO);
     /// assert_eq!(decision.flagged(), Category::Malformed.into());
-    /// # Ok::<(), string2fingerprint::ScorerError>(())
+    /// # Ok::<(), blackhash::ScorerError>(())
     /// ```
     #[must_use]
     pub fn new(scores: Scores, thresholds: &Thresholds) -> Self {
@@ -218,7 +218,7 @@ impl fmt::Display for Detection {
 /// allocates no heap memory.
 ///
 /// ```
-/// use string2fingerprint::{Category, Detector};
+/// use blackhash::{Category, Detector};
 ///
 /// let detector = Detector::new();
 /// let detection = detector.detect(b"/files?name=..%2f..%2f..%2fetc%2fpasswd");
@@ -273,7 +273,7 @@ impl Detector {
     /// Returns a builder that starts from [`Preset::Balanced`].
     ///
     /// ```
-    /// use string2fingerprint::{Category, Detector, Preset, Threshold};
+    /// use blackhash::{Category, Detector, Preset, Threshold};
     ///
     /// let detector = Detector::builder()
     ///     .preset(Preset::Strict)
@@ -281,7 +281,7 @@ impl Detector {
     ///     .disable(Category::Malformed)
     ///     .build()?;
     /// assert_eq!(detector.thresholds().get(Category::Malformed), Threshold::NEVER);
-    /// # Ok::<(), string2fingerprint::ScorerError>(())
+    /// # Ok::<(), blackhash::ScorerError>(())
     /// ```
     pub fn builder() -> DetectorBuilder {
         DetectorBuilder::new()
@@ -413,7 +413,7 @@ impl<D: AsRef<Detector>> AsRef<Scorer> for ScorerOf<D> {
 /// [`io::Write`].
 ///
 /// ```
-/// use string2fingerprint::Detector;
+/// use blackhash::Detector;
 ///
 /// let detector = Detector::new();
 /// let mut stream = detector.stream();

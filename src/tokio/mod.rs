@@ -27,14 +27,14 @@
 //!
 //! ```toml
 //! [dependencies]
-//! string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint", features = ["tokio"] }
+//! blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["tokio"] }
 //! # The runtime stays the application's own dependency.
 //! tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util"] }
 //! ```
 //!
 //! ```
-//! use string2fingerprint::tokio::AsyncDetector;
-//! use string2fingerprint::{Category, Preset};
+//! use blackhash::tokio::AsyncDetector;
+//! use blackhash::{Category, Preset};
 //!
 //! # #[tokio::main(flavor = "current_thread")]
 //! # async fn main() {

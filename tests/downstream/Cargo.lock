@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
-name = "s2fp-downstream"
+name = "blackhash-downstream"
 version = "0.0.0"
 dependencies = [
- "string2fingerprint",
+ "blackhash",
 ]
 
 [[package]]
-name = "string2fingerprint"
+name = "blackhash"
 version = "0.0.0-dev"

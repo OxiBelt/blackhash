@@ -1,10 +1,10 @@
 //! Scores text with a model that the build script trained.
 
-use string2fingerprint::model::Model;
-use string2fingerprint::{CategorySet, Detector, Scorer, Thresholds};
+use blackhash::model::Model;
+use blackhash::{CategorySet, Detector, Scorer, Thresholds};
 
 /// The thresholds that the build script chose on held-out samples.
-pub const THRESHOLDS: Thresholds = match string2fingerprint::include_thresholds!("fixture") {
+pub const THRESHOLDS: Thresholds = match blackhash::include_thresholds!("fixture") {
     Some(thresholds) => thresholds,
     None => panic!("the build script wrote valid thresholds"),
 };
@@ -12,7 +12,7 @@ pub const THRESHOLDS: Thresholds = match string2fingerprint::include_thresholds!
 /// Returns the model that the build script trained.
 #[must_use]
 pub fn model() -> Model {
-    string2fingerprint::include_model!("fixture").expect("the build script validated the model")
+    blackhash::include_model!("fixture").expect("the build script validated the model")
 }
 
 /// Returns a detector that decides with the model and the thresholds of the
@@ -30,7 +30,7 @@ pub fn flagged(scorer: &Scorer, input: &[u8]) -> CategorySet {
 
 #[cfg(test)]
 mod tests {
-    use string2fingerprint::{Category, Threshold};
+    use blackhash::{Category, Threshold};
 
     use super::*;
 
@@ -45,11 +45,11 @@ mod tests {
         let model = model();
         assert_eq!(
             model.layout_version(),
-            &string2fingerprint::fingerprint::LAYOUT_VERSION
+            &blackhash::fingerprint::LAYOUT_VERSION
         );
         assert_eq!(
             model.library_requirement().to_string(),
-            format!(">={}", string2fingerprint::VERSION)
+            format!(">={}", blackhash::VERSION)
         );
     }
 

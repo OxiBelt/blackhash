@@ -7,8 +7,8 @@
 //! a fingerprint that evades more fails, and one that evades less passes.
 //! `tools/train/README.md` records the counts of every preset.
 
-use string2fingerprint::evasion::{Rewrite, Search};
-use string2fingerprint::{Category, Detector};
+use blackhash::evasion::{Rewrite, Search};
+use blackhash::{Category, Detector};
 
 const ATTACKS: &str = include_str!("data/attacks.tsv");
 

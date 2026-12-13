@@ -17,8 +17,8 @@ use crate::Category;
 /// opposite one. All costs are 1 by default.
 ///
 /// ```
-/// use string2fingerprint::Category;
-/// use string2fingerprint::train::Costs;
+/// use blackhash::Category;
+/// use blackhash::train::Costs;
 ///
 /// // A host that blocks on a score: wrong flags on benign text cost four
 /// // times as much, and a missed command injection twice as much.

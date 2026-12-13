@@ -30,7 +30,7 @@
 //! a requirement has at most [`MAX_COMPARATORS`] comparators.
 //!
 //! ```
-//! use string2fingerprint::version::{Version, VersionReq};
+//! use blackhash::version::{Version, VersionReq};
 //!
 //! let requirement: VersionReq = ">=0.3, <0.5".parse()?;
 //! assert!(requirement.matches(&"0.4.2".parse()?));
@@ -41,7 +41,7 @@
 //! assert_eq!(caret.to_string(), "^0.3.1");
 //! assert!(caret.matches(&Version::new(0, 3, 9)));
 //! assert!(!caret.matches(&Version::new(0, 4, 0)));
-//! # Ok::<(), string2fingerprint::version::VersionError>(())
+//! # Ok::<(), blackhash::version::VersionError>(())
 //! ```
 //!
 //! Both types have one canonical text, which [`Display`](fmt::Display)
@@ -118,7 +118,7 @@ impl core::error::Error for VersionError {}
 /// hold one:
 ///
 /// ```
-/// use string2fingerprint::version::Version;
+/// use blackhash::version::Version;
 ///
 /// const RELEASE: Version = match Version::parse("2.1.0-rc.1+linux") {
 ///     Ok(version) => version,
@@ -528,7 +528,7 @@ impl fmt::Display for Comparator {
 /// and patch numbers with a pre-release.
 ///
 /// ```
-/// use string2fingerprint::version::{Version, VersionReq};
+/// use blackhash::version::{Version, VersionReq};
 ///
 /// let requirement: VersionReq = "~1.2".parse()?;
 /// assert!(requirement.matches(&Version::new(1, 2, 7)));
@@ -538,7 +538,7 @@ impl fmt::Display for Comparator {
 /// assert_eq!(pre.to_string(), ">=1.0.0-rc.1, <2");
 /// assert!(pre.matches(&"1.0.0-rc.2".parse()?));
 /// assert!(!pre.matches(&"1.1.0-rc.1".parse()?));
-/// # Ok::<(), string2fingerprint::version::VersionError>(())
+/// # Ok::<(), blackhash::version::VersionError>(())
 /// ```
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct VersionReq {

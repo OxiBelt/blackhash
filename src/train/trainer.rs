@@ -19,7 +19,7 @@ use crate::model::{EmbeddedModel, MAX_HIDDEN, MAX_LAYERS, Model, ModelError};
 /// [`TrainConfig::preset`] returns the settings of each embedded model.
 ///
 /// ```
-/// use string2fingerprint::train::TrainConfig;
+/// use blackhash::train::TrainConfig;
 ///
 /// let mut config = TrainConfig::default();
 /// config.hidden = vec![32];
@@ -308,8 +308,8 @@ impl Trained {
 /// Trains models.
 ///
 /// ```
-/// use string2fingerprint::train::{Dataset, Sample, TrainConfig, Trainer};
-/// use string2fingerprint::{Category, Scorer};
+/// use blackhash::train::{Dataset, Sample, TrainConfig, Trainer};
+/// use blackhash::{Category, Scorer};
 ///
 /// let mut data = Dataset::new();
 /// for id in 0..40 {
@@ -415,9 +415,9 @@ impl Trainer {
     /// nothing.
     ///
     /// ```
-    /// use string2fingerprint::model::Model;
-    /// use string2fingerprint::train::{Dataset, Sample, TrainConfig, Trainer};
-    /// use string2fingerprint::{Category, Scorer};
+    /// use blackhash::model::Model;
+    /// use blackhash::train::{Dataset, Sample, TrainConfig, Trainer};
+    /// use blackhash::{Category, Scorer};
     ///
     /// // Documentation that quotes shell commands, which the embedded
     /// // model can take for command injection.

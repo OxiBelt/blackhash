@@ -11,10 +11,10 @@
 //! [`AsyncScorer`](super::AsyncScorer) gives:
 //!
 //! ```
-//! use string2fingerprint::kernel::Kernel;
-//! use string2fingerprint::model::{Logits, Model};
-//! use string2fingerprint::tokio::fingerprint::FingerprintReader;
-//! use string2fingerprint::Scorer;
+//! use blackhash::kernel::Kernel;
+//! use blackhash::model::{Logits, Model};
+//! use blackhash::tokio::fingerprint::FingerprintReader;
+//! use blackhash::Scorer;
 //!
 //! # #[tokio::main(flavor = "current_thread")]
 //! # async fn main() -> std::io::Result<()> {

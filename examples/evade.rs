@@ -6,7 +6,7 @@
 //! `tests/data/attacks.tsv` does; without it, standard input is read.
 //!
 //! For each attack that the detector of the preset flags in its category,
-//! a `string2fingerprint::evasion::Search` applies the equivalences of that
+//! a `blackhash::evasion::Search` applies the equivalences of that
 //! category, with `--dilute` also its dilutions, and with `--context` also
 //! adds parameters around the payload, for at most `N` candidates (2,000
 //! by default). It runs twice: once until the detector no longer flags the
@@ -27,8 +27,8 @@ use std::fs;
 use std::io::{self, Read, Write};
 use std::process::ExitCode;
 
-use string2fingerprint::evasion::{Rewrite, Search};
-use string2fingerprint::{Category, Detector, Preset};
+use blackhash::evasion::{Rewrite, Search};
+use blackhash::{Category, Detector, Preset};
 
 struct Options {
     preset: Preset,

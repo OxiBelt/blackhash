@@ -11,7 +11,7 @@
 # a read-only file system with a small writable `/tmp`. `--digests FILE`
 # writes the SHA-256 of every output that must not depend on the CPU, one
 # `NAME DIGEST` line each, so that the outputs of two hosts can be compared.
-# `S2FP_E2E_IMAGE` names the image, `string2fingerprint-e2e:local` by
+# `BLACKHASH_E2E_IMAGE` names the image, `blackhash-e2e:local` by
 # default. Needs Docker, Python 3, and coreutils.
 
 set -euo pipefail
@@ -34,8 +34,8 @@ while [[ $# -gt 0 ]]; do
 done
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-image="${S2FP_E2E_IMAGE:-string2fingerprint-e2e:local}"
-data=/usr/local/share/string2fingerprint
+image="${BLACKHASH_E2E_IMAGE:-blackhash-e2e:local}"
+data=/usr/local/share/blackhash
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 failures=0
@@ -169,15 +169,15 @@ fi
 echo "== Dependent crate with a model trained by its build script"
 for input in "${inputs[@]}"; do
   out="$work/downstream_$input.txt"
-  if ! run s2fp-downstream < "$work/input_$input" > "$out"; then
-    fail "s2fp-downstream failed on $input input"
+  if ! run blackhash-downstream < "$work/input_$input" > "$out"; then
+    fail "blackhash-downstream failed on $input input"
     continue
   fi
   record "downstream-$input" "$out"
   expected="$(line_count "$work/input_$input")"
   rows="$(wc -l < "$out")"
   if [[ "$rows" -ne "$expected" ]]; then
-    fail "s2fp-downstream wrote $rows rows for $expected lines of $input input"
+    fail "blackhash-downstream wrote $rows rows for $expected lines of $input input"
   fi
 done
 flagged_attacks="$(grep -cvx benign "$work/downstream_attacks.txt" || true)"
@@ -186,11 +186,11 @@ flagged_benign="$(grep -cvx benign "$work/downstream_benign.txt" || true)"
 # that it was trained on this data, not how good it is.
 summary="flags $flagged_attacks of $attacks attacks and $flagged_benign of $benign benign lines"
 if ((flagged_attacks > flagged_benign && flagged_benign * 10 <= benign)); then
-  pass "s2fp-downstream $summary"
+  pass "blackhash-downstream $summary"
 else
-  fail "s2fp-downstream $summary"
+  fail "blackhash-downstream $summary"
 fi
-expect_status 2 "s2fp-downstream with an argument" s2fp-downstream unexpected
+expect_status 2 "blackhash-downstream with an argument" blackhash-downstream unexpected
 
 echo "== Embedded models"
 for model in compact default large strict; do

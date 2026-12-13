@@ -21,9 +21,9 @@ use std::fs::{self, File};
 use std::io::{self, BufWriter, Write};
 use std::process::ExitCode;
 
-use string2fingerprint::VERSION;
-use string2fingerprint::fingerprint::{LAYOUT_VERSION, fingerprints};
-use string2fingerprint::version::VersionReq;
+use blackhash::VERSION;
+use blackhash::fingerprint::{LAYOUT_VERSION, fingerprints};
+use blackhash::version::VersionReq;
 
 fn convert(corpus: &[u8], features: &mut impl Write, labels: &mut impl Write) -> io::Result<u64> {
     let invalid = |message| io::Error::new(io::ErrorKind::InvalidData, message);

@@ -12,7 +12,7 @@
 //! on the same instructions:
 //!
 //! ```
-//! use string2fingerprint::kernel::{Kernel, Weights};
+//! use blackhash::kernel::{Kernel, Weights};
 //!
 //! let weights = Weights::new(vec![1, 2, 3, -4, -5, -6], 3)?;
 //! let mut sums = [0i32; 2];

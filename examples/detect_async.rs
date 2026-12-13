@@ -11,8 +11,8 @@ use std::env;
 use std::io;
 use std::process::ExitCode;
 
-use string2fingerprint::Preset;
-use string2fingerprint::tokio::AsyncDetector;
+use blackhash::Preset;
+use blackhash::tokio::AsyncDetector;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, BufWriter};
 
 async fn run(detector: &AsyncDetector) -> io::Result<()> {

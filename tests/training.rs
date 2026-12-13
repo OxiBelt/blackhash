@@ -6,10 +6,10 @@
 
 #![cfg(feature = "train")]
 
-use string2fingerprint::eval::Objective;
-use string2fingerprint::model::Model;
-use string2fingerprint::train::{Dataset, DatasetError, Sample, TrainConfig, Trainer};
-use string2fingerprint::{Category, CategorySet, Scorer, Threshold, Thresholds};
+use blackhash::eval::Objective;
+use blackhash::model::Model;
+use blackhash::train::{Dataset, DatasetError, Sample, TrainConfig, Trainer};
+use blackhash::{Category, CategorySet, Scorer, Threshold, Thresholds};
 
 const ATTACKS: &[u8] = include_bytes!("data/attacks.tsv");
 const BENIGN: &[u8] = include_bytes!("data/benign.txt");

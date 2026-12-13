@@ -7,7 +7,7 @@ use std::fs;
 use std::path::Path;
 
 fn main() -> std::io::Result<()> {
-    for &(name, _harness, seeds) in string2fingerprint_fuzz::TARGETS {
+    for &(name, _harness, seeds) in blackhash_fuzz::TARGETS {
         let dir = Path::new("corpus").join(name);
         fs::create_dir_all(&dir)?;
         let seeds = seeds();

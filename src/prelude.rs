@@ -1,7 +1,7 @@
 //! The items that most callers use, for a glob import.
 //!
 //! ```
-//! use string2fingerprint::prelude::*;
+//! use blackhash::prelude::*;
 //!
 //! let detector = Detector::with_preset(Preset::Strict);
 //! let scores: Scores = detector.scorer().score(b"name=alice");

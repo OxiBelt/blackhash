@@ -1,6 +1,6 @@
 //! Checks the public requirement parser and its `FromStr` entry point.
 
-use string2fingerprint::version::{MAX_REQUIREMENT_LEN, VersionError, VersionReq};
+use blackhash::version::{MAX_REQUIREMENT_LEN, VersionError, VersionReq};
 
 #[test]
 fn public_entry_points_agree_at_the_raw_length_boundary() {

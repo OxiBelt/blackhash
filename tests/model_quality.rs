@@ -11,8 +11,8 @@
 //! which `tools/train/README.md` records. A retrained model that fails them
 //! is clearly worse.
 
-use string2fingerprint::model::EmbeddedModel;
-use string2fingerprint::{Category, Scorer};
+use blackhash::model::EmbeddedModel;
+use blackhash::{Category, Scorer};
 
 const ATTACKS: &str = include_str!("data/attacks.tsv");
 const BENIGN: &str = include_str!("data/benign.txt");
@@ -92,8 +92,8 @@ fn development_benign_text_is_rarely_flagged() {
 /// flag in any category. The measured results are 59 and 1 for `fast`, 61
 /// and 1 for `balanced`, 62 and 0 for `thorough`, and 59 and 0
 /// for `strict`.
-fn preset_limits(preset: string2fingerprint::Preset) -> (usize, usize) {
-    use string2fingerprint::Preset;
+fn preset_limits(preset: blackhash::Preset) -> (usize, usize) {
+    use blackhash::Preset;
 
     match preset {
         Preset::Fast => (54, 2),
@@ -106,7 +106,7 @@ fn preset_limits(preset: string2fingerprint::Preset) -> (usize, usize) {
 
 #[test]
 fn presets_decide_the_development_set() {
-    use string2fingerprint::{Detector, Preset};
+    use blackhash::{Detector, Preset};
 
     for &preset in Preset::ALL {
         let detector = Detector::with_preset(preset);

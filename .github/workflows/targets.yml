@@ -98,11 +98,11 @@ jobs:
       matrix:
         include:
           - target: x86_64-apple-darwin
-            diagnostic: '`string2fingerprint` supports Linux targets only'
+            diagnostic: '`blackhash` supports Linux targets only'
           - target: x86_64-pc-windows-gnu
-            diagnostic: '`string2fingerprint` supports Linux targets only'
+            diagnostic: '`blackhash` supports Linux targets only'
           - target: s390x-unknown-linux-gnu
-            diagnostic: string2fingerprint does not support Linux on s390x
+            diagnostic: blackhash does not support Linux on s390x
             check_all_features: true
     steps:
       - name: Check out source

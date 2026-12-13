@@ -9,12 +9,12 @@ import time
 import urllib.error
 import urllib.request
 
-INDEX_URL = "https://index.crates.io/st/ri/string2fingerprint"
+INDEX_URL = "https://index.crates.io/st/ri/blackhash"
 MAX_INDEX_BYTES = 4 * 1024 * 1024
 
 
 def entries() -> list[dict[str, object]]:
-    request = urllib.request.Request(INDEX_URL, headers={"User-Agent": "string2fingerprint-release"})
+    request = urllib.request.Request(INDEX_URL, headers={"User-Agent": "blackhash-release"})
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
             if response.status != 200 or response.geturl() != INDEX_URL:
@@ -27,7 +27,7 @@ def entries() -> list[dict[str, object]]:
     if not data or len(data) > MAX_INDEX_BYTES:
         raise RuntimeError("crates.io index is empty or exceeds the response limit")
     items = [json.loads(line) for line in data.decode("utf-8").splitlines()]
-    if any(not isinstance(item, dict) or item.get("name") != "string2fingerprint"
+    if any(not isinstance(item, dict) or item.get("name") != "blackhash"
            or not isinstance(item.get("vers"), str) or type(item.get("yanked")) is not bool
            or not isinstance(item.get("cksum"), str) or not re.fullmatch(r"[0-9a-f]{64}", item["cksum"])
            for item in items):

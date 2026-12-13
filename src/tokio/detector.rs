@@ -24,7 +24,7 @@ use crate::detect::{Detection, Detector, Preset};
 /// same name.
 ///
 /// ```
-/// use string2fingerprint::tokio::AsyncDetector;
+/// use blackhash::tokio::AsyncDetector;
 ///
 /// # #[tokio::main(flavor = "current_thread")]
 /// # async fn main() {
@@ -42,8 +42,8 @@ use crate::detect::{Detection, Detector, Preset};
 /// backend, and thresholds as for the synchronous detector:
 ///
 /// ```
-/// use string2fingerprint::tokio::AsyncDetector;
-/// use string2fingerprint::{Category, Detector, Preset};
+/// use blackhash::tokio::AsyncDetector;
+/// use blackhash::{Category, Detector, Preset};
 ///
 /// let detector = AsyncDetector::from(
 ///     Detector::builder()
@@ -51,7 +51,7 @@ use crate::detect::{Detection, Detector, Preset};
 ///         .disable(Category::Malformed)
 ///         .build()?,
 /// );
-/// # Ok::<(), string2fingerprint::ScorerError>(())
+/// # Ok::<(), blackhash::ScorerError>(())
 /// ```
 #[derive(Clone, Debug)]
 pub struct AsyncDetector {

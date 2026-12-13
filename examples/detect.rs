@@ -11,7 +11,7 @@ use std::env;
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
-use string2fingerprint::{Detector, Preset};
+use blackhash::{Detector, Preset};
 
 fn run(detector: &Detector) -> io::Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());

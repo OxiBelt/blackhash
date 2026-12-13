@@ -31,14 +31,14 @@
 
 use std::sync::OnceLock;
 
-use string2fingerprint::fingerprint::{FINGERPRINT_LEN, Fingerprint, fingerprints};
-use string2fingerprint::kernel::Kernel;
-use string2fingerprint::model::{
+use blackhash::fingerprint::{FINGERPRINT_LEN, Fingerprint, fingerprints};
+use blackhash::kernel::Kernel;
+use blackhash::model::{
     EmbeddedModel, FORMAT_VERSION, LayerParameters, Logits, MAX_HIDDEN, MAX_LAYERS, Metadata,
     Model, ModelError, score_of_logit,
 };
-use string2fingerprint::version::{Version, VersionReq};
-use string2fingerprint::{Backend, Category, VERSION};
+use blackhash::version::{Version, VersionReq};
+use blackhash::{Backend, Category, VERSION};
 
 use crate::expect_ok;
 

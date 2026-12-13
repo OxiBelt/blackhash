@@ -11,7 +11,7 @@ use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
 fn run() -> io::Result<()> {
-    let detector = s2fp_downstream::detector();
+    let detector = blackhash_downstream::detector();
     let mut out = io::BufWriter::new(io::stdout().lock());
     let mut input = io::stdin().lock();
     let mut line = Vec::new();
@@ -33,13 +33,13 @@ fn run() -> io::Result<()> {
 
 fn main() -> ExitCode {
     if std::env::args_os().len() > 1 {
-        eprintln!("usage: s2fp-downstream < LINES");
+        eprintln!("usage: blackhash-downstream < LINES");
         return ExitCode::from(2);
     }
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("s2fp-downstream: {error}");
+            eprintln!("blackhash-downstream: {error}");
             ExitCode::FAILURE
         }
     }

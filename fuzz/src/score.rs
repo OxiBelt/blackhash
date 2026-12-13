@@ -23,9 +23,9 @@
 use std::io::Write as _;
 use std::sync::OnceLock;
 
-use string2fingerprint::fingerprint::{MIN_INPUT_LEN, window_count, window_range};
-use string2fingerprint::model::{EmbeddedModel, Logits};
-use string2fingerprint::{
+use blackhash::fingerprint::{MIN_INPUT_LEN, window_count, window_range};
+use blackhash::model::{EmbeddedModel, Logits};
+use blackhash::{
     Backend, Category, Detection, Detector, Preset, Scorer, Scores, Threshold, Thresholds,
 };
 

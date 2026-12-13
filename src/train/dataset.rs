@@ -19,8 +19,8 @@ pub const WINDOW_LEN: usize = 2 * BLOCK_LEN;
 /// no label.
 ///
 /// ```
-/// use string2fingerprint::Category;
-/// use string2fingerprint::train::Sample;
+/// use blackhash::Category;
+/// use blackhash::train::Sample;
 ///
 /// let benign = Sample::benign(b"name=O'Brien&city=Cork");
 /// let attack = Sample::new(b"name=' OR '1'='1", Category::SqlInjection);
@@ -143,8 +143,8 @@ impl core::error::Error for DatasetError {}
 /// zero, which is at most about 9 KiB and usually far less.
 ///
 /// ```
-/// use string2fingerprint::Category;
-/// use string2fingerprint::train::{Dataset, Sample};
+/// use blackhash::Category;
+/// use blackhash::train::{Dataset, Sample};
 ///
 /// let mut data = Dataset::new();
 /// data.push(Sample::benign(b"/search?q=rust+programming&page=2"))?;
@@ -153,7 +153,7 @@ impl core::error::Error for DatasetError {}
 /// assert_eq!(data.samples(), 4);
 /// assert_eq!(data.count(Category::PathTraversal), 1);
 /// assert_eq!(data.benign(), 2);
-/// # Ok::<(), string2fingerprint::train::DatasetError>(())
+/// # Ok::<(), blackhash::train::DatasetError>(())
 /// ```
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Dataset {

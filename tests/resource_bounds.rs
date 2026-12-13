@@ -13,10 +13,10 @@ use std::cell::Cell;
 use std::io::Write as _;
 use std::thread;
 
-use string2fingerprint::fingerprint::{self, BLOCK_LEN, Fingerprinter};
-use string2fingerprint::kernel::Kernel;
-use string2fingerprint::model::Model;
-use string2fingerprint::{Detector, Preset, ScoreStream, Scorer, Scores};
+use blackhash::fingerprint::{self, BLOCK_LEN, Fingerprinter};
+use blackhash::kernel::Kernel;
+use blackhash::model::Model;
+use blackhash::{Detector, Preset, ScoreStream, Scorer, Scores};
 
 /// Counts the allocations of each thread, so that tests running at once do
 /// not disturb each other.

@@ -87,8 +87,8 @@ where
 /// `Send` and `Sync`.
 ///
 /// ```
-/// use string2fingerprint::tokio::AsyncScorer;
-/// use string2fingerprint::{Scorer, Scores};
+/// use blackhash::tokio::AsyncScorer;
+/// use blackhash::{Scorer, Scores};
 /// use tokio::io::AsyncWriteExt;
 ///
 /// # #[tokio::main(flavor = "current_thread")]
@@ -224,7 +224,7 @@ impl AsyncWrite for AsyncScoreStream {
 /// as [`Detector::detect`] would.
 ///
 /// ```
-/// use string2fingerprint::tokio::AsyncDetector;
+/// use blackhash::tokio::AsyncDetector;
 ///
 /// # #[tokio::main(flavor = "current_thread")]
 /// # async fn main() {

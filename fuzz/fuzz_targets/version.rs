@@ -2,4 +2,4 @@
 
 use libfuzzer_sys::fuzz_target;
 
-fuzz_target!(|data: &[u8]| string2fingerprint_fuzz::version::run(data));
+fuzz_target!(|data: &[u8]| blackhash_fuzz::version::run(data));

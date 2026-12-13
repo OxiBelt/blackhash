@@ -24,10 +24,10 @@ use std::env;
 use std::fs;
 use std::process::ExitCode;
 
-use string2fingerprint::VERSION;
-use string2fingerprint::fingerprint::LAYOUT_VERSION;
-use string2fingerprint::model::{EmbeddedModel, Metadata, Model};
-use string2fingerprint::version::VersionReq;
+use blackhash::VERSION;
+use blackhash::fingerprint::LAYOUT_VERSION;
+use blackhash::model::{EmbeddedModel, Metadata, Model};
+use blackhash::version::VersionReq;
 
 const USAGE: &str =
     "usage: model_info MODEL...\n       model_info --library-requirement REQ --out FILE MODEL";

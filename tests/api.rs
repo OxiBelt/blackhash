@@ -4,13 +4,13 @@
 use std::io::Write as _;
 use std::sync::Arc;
 
-use string2fingerprint::DetectorBuilder;
-use string2fingerprint::fingerprint::{
+use blackhash::DetectorBuilder;
+use blackhash::fingerprint::{
     self, FINGERPRINT_LEN, Fingerprint, Fingerprinter, Section, feature_value,
 };
-use string2fingerprint::kernel::{Kernel, Weights};
-use string2fingerprint::model::{EmbeddedModel, Logits, Model};
-use string2fingerprint::prelude::*;
+use blackhash::kernel::{Kernel, Weights};
+use blackhash::model::{EmbeddedModel, Logits, Model};
+use blackhash::prelude::*;
 
 const ATTACKS: &str = include_str!("data/attacks.tsv");
 const BENIGN: &str = include_str!("data/benign.txt");
@@ -179,12 +179,12 @@ fn with_versions(bytes: &[u8], layout: &str, requirement: &str) -> Vec<u8> {
 
 #[test]
 fn models_load_only_where_their_versions_fit() {
-    use string2fingerprint::fingerprint::LAYOUT_VERSION;
-    use string2fingerprint::model::{Metadata, ModelError};
-    use string2fingerprint::version::VersionReq;
+    use blackhash::fingerprint::LAYOUT_VERSION;
+    use blackhash::model::{Metadata, ModelError};
+    use blackhash::version::VersionReq;
 
     let original = EmbeddedModel::Compact.bytes();
-    let version = &string2fingerprint::VERSION;
+    let version = &blackhash::VERSION;
     let requirement = if version.as_str() == "0.0.0-dev" {
         VersionReq::caret(version).to_string()
     } else {

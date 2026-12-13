@@ -21,8 +21,8 @@
 use core::cmp::Ordering;
 use std::sync::OnceLock;
 
-use string2fingerprint::VERSION;
-use string2fingerprint::version::{
+use blackhash::VERSION;
+use blackhash::version::{
     MAX_COMPARATORS, MAX_REQUIREMENT_LEN, MAX_VERSION_LEN, Version, VersionError, VersionReq,
 };
 

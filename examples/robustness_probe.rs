@@ -14,9 +14,9 @@ use std::io::{self, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use string2fingerprint::evasion::{Rewrite, Search};
-use string2fingerprint::model::Model;
-use string2fingerprint::{Category, CategorySet, Detector, Preset, Scorer, Thresholds};
+use blackhash::evasion::{Rewrite, Search};
+use blackhash::model::Model;
+use blackhash::{Category, CategorySet, Detector, Preset, Scorer, Thresholds};
 
 const MAX_RECORD_BYTES: usize = 65_536;
 const MAX_RECORDS: usize = 1_000_000;

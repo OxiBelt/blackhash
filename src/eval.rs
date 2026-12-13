@@ -11,8 +11,8 @@
 //! chosen for each category with an [`Objective`].
 //!
 //! ```
-//! use string2fingerprint::eval::{Evaluation, Objective};
-//! use string2fingerprint::{Category, CategorySet, Scores, Threshold, Thresholds};
+//! use blackhash::eval::{Evaluation, Objective};
+//! use blackhash::{Category, CategorySet, Scores, Threshold, Thresholds};
 //!
 //! // Scores would come from `Scorer::score` on the caller's own samples.
 //! let sql = |score| Scores::from_array([0, 0, score, 0, 0, 0, 0, 0]);
@@ -214,8 +214,8 @@ fn rate(count: u64, total: u64) -> Option<f64> {
 /// Outcomes of decisions already made at fixed thresholds.
 ///
 /// ```
-/// use string2fingerprint::eval::Tally;
-/// use string2fingerprint::{Category, CategorySet, Scores, Threshold, Thresholds};
+/// use blackhash::eval::Tally;
+/// use blackhash::{Category, CategorySet, Scores, Threshold, Thresholds};
 ///
 /// let thresholds = Thresholds::uniform(Threshold::at(128));
 /// let mut tally = Tally::new();

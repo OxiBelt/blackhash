@@ -157,8 +157,8 @@ jobs:
           manifest=tests/downstream/Cargo.toml
           cargo build --locked --manifest-path "$manifest"
           cargo build -v --locked --manifest-path "$manifest" 2>&1 | tee unchanged.log
-          grep -q 'Fresh s2fp-downstream' unchanged.log
+          grep -q 'Fresh blackhash-downstream' unchanged.log
           touch tests/data/benign.txt
           cargo build -v --locked --manifest-path "$manifest" 2>&1 | tee changed.log
-          grep -q 'Dirty s2fp-downstream.*benign.txt. has changed' changed.log
+          grep -q 'Dirty blackhash-downstream.*benign.txt. has changed' changed.log
           rm unchanged.log changed.log

@@ -12,13 +12,13 @@
 
 use std::collections::BTreeMap;
 
-use string2fingerprint::fingerprint::{FINGERPRINT_LEN, Fingerprint};
-use string2fingerprint::kernel::Kernel;
-use string2fingerprint::model::{
+use blackhash::fingerprint::{FINGERPRINT_LEN, Fingerprint};
+use blackhash::kernel::Kernel;
+use blackhash::model::{
     EmbeddedModel, FORMAT_VERSION, LayerParameters, MAX_HIDDEN, MAX_SHIFT, Metadata, Model,
     ModelError,
 };
-use string2fingerprint::{Backend, Category};
+use blackhash::{Backend, Category};
 
 /// The FNV-1a 32 hash of `bytes`, which the format stores after its
 /// content.

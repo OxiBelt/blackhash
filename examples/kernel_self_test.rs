@@ -20,7 +20,7 @@ use std::env;
 use std::ffi::OsString;
 use std::process::ExitCode;
 
-use string2fingerprint::{Backend, Scorer};
+use blackhash::{Backend, Scorer};
 
 /// Input lengths around the block and window sizes of the fingerprint.
 const LENGTHS: [usize; 12] = [0, 1, 2, 17, 100, 255, 256, 257, 511, 512, 513, 1500];

@@ -31,12 +31,12 @@ ENV CARGO_NET_OFFLINE=true
 RUN --network=none RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust-toolchain.toml)" \
     && export RUSTUP_TOOLCHAIN \
     && rustc --version --verbose \
-    && cargo build --release --locked --manifest-path tests/downstream/Cargo.toml --bin s2fp-downstream \
+    && cargo build --release --locked --manifest-path tests/downstream/Cargo.toml --bin blackhash-downstream \
     && cargo build --release --locked --features train,tokio \
         --example score --example train --example kernel_self_test --example model_info \
         --example detect --example detect_async \
     && mkdir -p /out/bin /out/data \
-    && cp tests/downstream/target/release/s2fp-downstream \
+    && cp tests/downstream/target/release/blackhash-downstream \
         target/release/examples/score \
         target/release/examples/train \
         target/release/examples/kernel_self_test \
@@ -48,7 +48,7 @@ RUN --network=none RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust
 
 FROM ${RUNTIME_IMAGE} AS runtime
 COPY --from=build /out/bin/ /usr/local/bin/
-COPY --from=build /out/data/ /usr/local/share/string2fingerprint/
+COPY --from=build /out/data/ /usr/local/share/blackhash/
 # A numeric user, so that `docker run` needs no passwd entry for it.
 USER 65532:65532
 WORKDIR /tmp

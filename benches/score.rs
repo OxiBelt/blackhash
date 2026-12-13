@@ -17,7 +17,7 @@ use std::env;
 use std::hint::black_box;
 use std::time::{Duration, Instant};
 
-use string2fingerprint::{Backend, Scorer};
+use blackhash::{Backend, Scorer};
 
 /// Input lengths in bytes: a short field, one block, one window, and a body
 /// of several windows.
