@@ -4,14 +4,14 @@
   "replay": {
     "recipe_sha256": "f946a902cb389cb1b36095296f5a09da58807287beb445a9780fe2fa28eed7e4",
     "selected_sha256": "7ae86073c16c62deccd5339a76669b166da24f2f4a43b1edacb4759a75767ce5",
-    "source_sha256": "34a43b994d5843e5877f1756d0338416109ace4d734d4fbb906af310edeed856",
+    "source_sha256": "0dca41dd427f0f8370af8483b0c37af35dd4e295867134a4490f66d8240716af",
     "test_guardrail": true
   },
   "schema_version": 1,
   "snapshot": {
     "cases": 288,
     "corpus_sha256": "41e69d2c0a6f924870d368c624fd66fdba23ed95b9d22cf746afb34b53de7bc3",
-    "evaluation_sha256": "f25437a4666638045c131ce7af7771aa5a8350ee29e67acaf085346d16718f0a",
+    "evaluation_sha256": "653173dd3f6df2a4629a5f221f5bd7dcdd8018dd2f863fdf7bb2819c6565d785",
     "models": [
       {
         "metrics": {
@@ -671,6 +671,6 @@
     "search_budget": 128,
     "seed": 17,
     "snapshot_schema_version": 1,
-    "suite_version": 2
+    "suite_version": 3
   }
 }
