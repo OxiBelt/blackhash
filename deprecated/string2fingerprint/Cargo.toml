@@ -25,4 +25,4 @@ tokio = ["blackhash/tokio"]
 evasion = ["blackhash/evasion"]
 
 [dependencies]
-blackhash = "0.1.0-beta.1"
+blackhash = "0.1.0-beta.2"
