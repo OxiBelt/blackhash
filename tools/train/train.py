@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train, quantize, and export a `string2fingerprint` model.
+"""Train, quantize, and export a `blackhash` model.
 
 The network and its integer arithmetic are specified in `docs/design.md` and
 implemented in `src/model.rs`. This script trains a float network on

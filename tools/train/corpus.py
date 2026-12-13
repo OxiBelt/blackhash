@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic training-corpus generator for `string2fingerprint`.
+"""Synthetic training-corpus generator for `blackhash`.
 
 Standard library only, deterministic for a given seed. Produces multi-label
 samples of untrusted web text (benign and attack) for training a small MLP
@@ -928,7 +928,7 @@ def write_corpus(path: str, samples: Iterable[Tuple[bytes, int]]) -> int:
 # --------------------------------------------------------------------------
 
 def main(argv: List[str]) -> int:
-    ap = argparse.ArgumentParser(description="string2fingerprint corpus generator")
+    ap = argparse.ArgumentParser(description="blackhash corpus generator")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--count", type=int, default=400000)
     ap.add_argument("--out", type=str, default="corpus.bin")

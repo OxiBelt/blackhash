@@ -238,7 +238,7 @@ traffic is used.
 - Some `obfuscation` samples are a benign value with layered encoding, paired
   with its plain or single-layer form in the same way.
 - Half of the injection samples are rewritten by `adversarial.py` as the
-  evasion search of `string2fingerprint::evasion` rewrites an attack:
+  evasion search of `blackhash::evasion` rewrites an attack:
   other cases of SQL keywords, comments and other whitespace in place of
   a space, `${IFS}` or quotes in a POSIX shell command, empty path segments,
   other separators in a tag, spaces inside template delimiters, and a
@@ -357,7 +357,7 @@ it, the presets flagged 97.2%, 98.1%, 98.5%, and 96.7% of the attacks and
 
 ### White-Box Evasion
 
-The `evade` example runs the search of `string2fingerprint::evasion` on
+The `evade` example runs the search of `blackhash::evasion` on
 each development attack that a preset flags in its category, with the
 default budget of 2,000 candidates and seed 0. It runs twice for each
 attack: once until the detector no longer flags the category of the

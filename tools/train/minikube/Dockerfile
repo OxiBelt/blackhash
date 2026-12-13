@@ -1,5 +1,5 @@
 # Build with the repository root as the context:
-# docker build -f tools/train/minikube/Dockerfile -t string2fingerprint-replay:local .
+# docker build -f tools/train/minikube/Dockerfile -t blackhash-replay:local .
 ARG RUST_IMAGE=docker.io/library/rust:1.100.0-slim-trixie@sha256:3b199fd6db7d709274df56565b8f4003f9e30d7bfcff9d53148c86053b7855e2
 ARG RUNTIME_IMAGE=docker.io/library/debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 

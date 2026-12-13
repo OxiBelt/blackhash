@@ -15,7 +15,7 @@ import sys
 import trend
 
 
-REPOSITORY = "OxiBelt/string2fingerprint"
+REPOSITORY = "OxiBelt/blackhash"
 
 
 def stamp(report_path: Path, *, env: dict[str, str], now: dt.datetime) -> bool:

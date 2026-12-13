@@ -14,7 +14,7 @@ import test_trend
 class StampTest(unittest.TestCase):
     def test_stamps_exact_clean_main_report(self):
         report = test_trend.report("2026-W49")
-        env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "OxiBelt/string2fingerprint",
+        env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "OxiBelt/blackhash",
                "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "schedule",
                "GITHUB_RUN_ID": "123", "GITHUB_SHA": "a" * 40}
         with tempfile.TemporaryDirectory() as directory:
@@ -32,7 +32,7 @@ class StampTest(unittest.TestCase):
 
     def test_manual_historical_week_is_not_stamped(self):
         report = test_trend.report("2026-W48")
-        env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "OxiBelt/string2fingerprint",
+        env = {"GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "OxiBelt/blackhash",
                "GITHUB_REF": "refs/heads/main", "GITHUB_EVENT_NAME": "workflow_dispatch",
                "GITHUB_RUN_ID": "123", "GITHUB_SHA": "a" * 40}
         with tempfile.TemporaryDirectory() as directory:

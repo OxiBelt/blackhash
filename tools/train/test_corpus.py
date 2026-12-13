@@ -1,4 +1,4 @@
-"""Tests for the string2fingerprint synthetic corpus generator.
+"""Tests for the blackhash synthetic corpus generator.
 
 Run with:
     python3 -B -m unittest discover -s /home/user/work/corpus -p 'test_*.py'
