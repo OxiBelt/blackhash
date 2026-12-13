@@ -1,0 +1,28 @@
+# The former name of `blackhash`. This crate only re-exports `blackhash`, so
+# that the old name on crates.io points to the new one. It is published by
+# hand, after the `blackhash` version that it depends on.
+[package]
+name = "string2fingerprint"
+version = "0.1.0-beta.2"
+edition = "2024"
+rust-version = "1.100.0"
+license = "Apache-2.0"
+description = "Deprecated: renamed to `blackhash`. This crate only re-exports `blackhash`."
+repository = "https://github.com/OxiBelt/blackhash"
+readme = "README.md"
+include = ["/src/**", "/README.md", "/LICENSE"]
+
+[badges]
+maintenance = { status = "deprecated" }
+
+# The crate is a workspace of its own.
+[workspace]
+
+[features]
+train = ["blackhash/train"]
+build = ["blackhash/build"]
+tokio = ["blackhash/tokio"]
+evasion = ["blackhash/evasion"]
+
+[dependencies]
+blackhash = "0.1.0-beta.1"
