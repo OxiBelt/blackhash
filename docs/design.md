@@ -1,6 +1,6 @@
 # Design
 
-This document specifies what `string2fingerprint` computes and the contracts
+This document specifies what `blackhash` computes and the contracts
 its parts share. Rust documentation in `src/` is the reference for each public
 item.
 
@@ -458,11 +458,11 @@ which Cargo would otherwise keep.
 The build tells Cargo to run it again when a data file or one of its
 environment variables changes, so every path must be UTF-8 without a line
 break. A name is lowercase ASCII letters, digits, and `_`, which gives each
-name a variable of its own. `STRING2FINGERPRINT_MODEL_<NAME>` names a model
+name a variable of its own. `BLACKHASH_MODEL_<NAME>` names a model
 file that is validated and used in place of training, with a warning, so
 that a crate can be built with a model trained elsewhere or without its
 data.
-`STRING2FINGERPRINT_TRAIN_THREADS` sets the number of threads, which
+`BLACKHASH_TRAIN_THREADS` sets the number of threads, which
 otherwise follows the number of jobs of the build. Training is
 deterministic, so neither changes the model.
 
@@ -556,7 +556,7 @@ Rules that apply to every backend:
 ## Asynchronous Interface
 
 The `tokio` feature adds an interface for Tokio 1.54.1 or later in the
-module `string2fingerprint::tokio`. It changes no result: each asynchronous
+module `blackhash::tokio`. It changes no result: each asynchronous
 item returns what the synchronous item of the same name returns for the
 same input and model, and keeps the input contract, so scoring and deciding
 never fail. Only I/O fails, with the errors of the caller's reader or of the

@@ -1,7 +1,7 @@
 # Fuzz Targets
 
 A [`cargo-fuzz`](https://github.com/rust-fuzz/cargo-fuzz) project for the
-interfaces of `string2fingerprint` that take untrusted bytes: text to score,
+interfaces of `blackhash` that take untrusted bytes: text to score,
 model files, stored thresholds, version texts, and the matrices of the
 low-level kernel interface. The attacker is assumed to know the source, the
 embedded models, and the thresholds, and to write any model file, since the

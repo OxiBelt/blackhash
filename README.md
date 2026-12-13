@@ -1,10 +1,14 @@
-# string2fingerprint
+# blackhash
 
-`string2fingerprint` is a Linux-only Rust library that scores untrusted text,
+`blackhash` is a Linux-only Rust library that scores untrusted text,
 such as the request fields seen by a web reverse proxy. It reduces the input
 to fixed-size fingerprints, runs them through a small 8-bit quantized neural
 network, and returns one score per category for how malformed the input looks
 or whether it attempts to escape its context.
+
+The project was previously named `string2fingerprint`. Replace that
+crate path, and the `STRING2FINGERPRINT_*` build variables, with `blackhash`
+and `BLACKHASH_*`.
 
 Builds for Linux on s390x are rejected at compile time.
 
@@ -24,7 +28,7 @@ threshold for each category and returns the scores with the categories they
 flag:
 
 ```rust
-use string2fingerprint::prelude::*;
+use blackhash::prelude::*;
 
 // Create one detector and share it. It is immutable and selects the kernel
 // for the running CPU once.
@@ -61,7 +65,7 @@ to 228; its benign search newly flagged 14 anchors, against 13 for the
 baseline.
 
 ```rust
-use string2fingerprint::{Category, Detector, Preset, Threshold};
+use blackhash::{Category, Detector, Preset, Threshold};
 
 let detector = Detector::builder()
     .preset(Preset::Strict)
@@ -73,7 +77,7 @@ let detector = Detector::builder()
 A `Scorer` returns the scores without deciding them:
 
 ```rust
-use string2fingerprint::{Category, Scorer};
+use blackhash::{Category, Scorer};
 
 let scorer = Scorer::new();
 let scores = scorer.score(b"/search?q=1%27%20OR%20%271%27=%271");
@@ -113,7 +117,7 @@ let detection = stream.finish();
 To decide with a threshold for each category, and to turn a category off:
 
 ```rust
-use string2fingerprint::{Category, Scorer, Threshold, Thresholds};
+use blackhash::{Category, Scorer, Threshold, Thresholds};
 
 let thresholds = Thresholds::uniform(Threshold::at(192))
     .with(Category::CommandInjection, Threshold::at(230))
@@ -131,8 +135,8 @@ to the lowest threshold that flags at most 0.1% of the samples without its
 label:
 
 ```rust
-use string2fingerprint::eval::{Evaluation, Objective};
-use string2fingerprint::{CategorySet, Scorer, Threshold, Thresholds};
+use blackhash::eval::{Evaluation, Objective};
+use blackhash::{CategorySet, Scorer, Threshold, Thresholds};
 
 let scorer = Scorer::new();
 let samples: &[(&[u8], CategorySet)] = &[]; // Your labeled samples.
@@ -165,8 +169,8 @@ The crate embeds four models, which `EmbeddedModel` names:
 | `strict` | 64, 64 | 198 KiB | Flags less benign text and misses more attacks, for blocking. |
 
 ```rust
-use string2fingerprint::Scorer;
-use string2fingerprint::model::EmbeddedModel;
+use blackhash::Scorer;
+use blackhash::model::EmbeddedModel;
 
 let scorer = Scorer::with_embedded(EmbeddedModel::Strict);
 ```
@@ -186,12 +190,12 @@ has the syntax and the rules of Cargo, such as `^0.0.0-dev` or
 `>=0.3, <0.5`. `Model::from_bytes`, and every builder that takes model bytes,
 refuses a model whose layout is not compatible with
 `fingerprint::LAYOUT_VERSION` (`ModelError::IncompatibleLayout`) or whose
-requirement `string2fingerprint::VERSION` does not match
+requirement `blackhash::VERSION` does not match
 (`ModelError::UnsupportedLibrary`), so a model never runs on fingerprints it
 was not trained for. `Metadata::read` reads both versions without the checks:
 
 ```rust
-use string2fingerprint::model::{Metadata, Model, ModelError};
+use blackhash::model::{Metadata, Model, ModelError};
 
 let bytes = std::fs::read("route.s2fp")?;
 match Model::from_bytes(&bytes) {
@@ -258,9 +262,9 @@ build their own decision, or run the kernel elsewhere:
 | Model versions | `model::Metadata`, `fingerprint::LAYOUT_VERSION`, `VERSION`, `version::Version`, `VersionReq` |
 
 ```rust
-use string2fingerprint::fingerprint::fingerprints;
-use string2fingerprint::kernel::Kernel;
-use string2fingerprint::model::Model;
+use blackhash::fingerprint::fingerprints;
+use blackhash::kernel::Kernel;
+use blackhash::model::Model;
 
 let model = Model::embedded();
 let window = fingerprints(b"{{7*7}}").next().expect("the input has a window");
@@ -274,7 +278,7 @@ does not parse or a backend that the CPU lacks as one error.
 
 ### Asynchronous Interface
 
-The `tokio` feature adds `string2fingerprint::tokio`, the same interface for
+The `tokio` feature adds `blackhash::tokio`, the same interface for
 [Tokio](https://tokio.rs) 1.54.1 or later. Scoring is CPU-bound, about 1.6 ms
 per 64 KiB with a SIMD backend, so these items run short inputs in the task
 that polls them and longer ones on Tokio's blocking pool, where they do not
@@ -282,12 +286,12 @@ hold a runtime worker. Their results equal those of the synchronous items.
 
 ```toml
 [dependencies]
-string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint", features = ["tokio"] }
+blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["tokio"] }
 # The runtime stays the application's own dependency.
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util"] }
 ```
 
-| Synchronous | Asynchronous (`string2fingerprint::tokio`) |
+| Synchronous | Asynchronous (`blackhash::tokio`) |
 | --- | --- |
 | `Detector`, `Scorer` | `AsyncDetector`, `AsyncScorer`: shared handles whose methods of the same names return futures (`Offload`, `Parallel`) that own their input |
 | `DetectionStream`, `ScoreStream` | `AsyncDetectionStream`, `AsyncScoreStream`: also Tokio `AsyncWrite`; long parts are scored on the blocking pool while the next arrives |
@@ -296,8 +300,8 @@ tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "i
 | `Model::from_bytes` | `tokio::model::from_bytes`, `tokio::model::read` (a file) |
 
 ```rust
-use string2fingerprint::tokio::AsyncDetector;
-use string2fingerprint::Preset;
+use blackhash::tokio::AsyncDetector;
+use blackhash::Preset;
 use tokio::io::AsyncReadExt;
 
 // Create one detector and clone it into each task.
@@ -346,7 +350,7 @@ cargo run --release --features tokio --example detect_async strict < lines.txt
 
 The [threat model](docs/threat-model.md) assumes an attacker who knows the
 model and can compute the score of any input offline. The `evasion`
-feature adds `string2fingerprint::evasion`, a search that plays that
+feature adds `blackhash::evasion`, a search that plays that
 attacker: it rewrites an attack that a detector flags, with spellings that
 its interpreter reads the same way and with harmless words where it ignores
 them, and keeps each rewrite that lowers the detector's margin until the
@@ -354,8 +358,8 @@ detector no longer flags it, in the category of the attack or, with
 `evade_all`, in any category.
 
 ```rust
-use string2fingerprint::evasion::{Rewrite, Search};
-use string2fingerprint::{Category, Detector};
+use blackhash::evasion::{Rewrite, Search};
+use blackhash::{Category, Detector};
 
 let detector = Detector::new();
 let category = Category::SqlInjection;
@@ -390,17 +394,17 @@ they do not confirm an interpreter bypass or predict production traffic.
 
 ## Training Your Own Model
 
-The `train` feature adds `string2fingerprint::train`, which trains a model
+The `train` feature adds `blackhash::train`, which trains a model
 on your own labeled samples without any other tool or dependency:
 
 ```toml
 [dependencies]
-string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint", features = ["train"] }
+blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["train"] }
 ```
 
 ```rust
-use string2fingerprint::train::{Dataset, Sample, TrainConfig, Trainer};
-use string2fingerprint::{Category, CategorySet, Scorer};
+use blackhash::train::{Dataset, Sample, TrainConfig, Trainer};
+use blackhash::{Category, CategorySet, Scorer};
 
 let mut data = Dataset::new();
 // One benign sample on each line.
@@ -442,7 +446,7 @@ benign text and misses more attacks, and a higher cost of false negatives
 does the opposite. `Sample::weighted` does the same for single samples:
 
 ```rust
-use string2fingerprint::train::Costs;
+use blackhash::train::Costs;
 
 let mut config = TrainConfig::default();
 // Wrong flags on benign text cost four times as much, and a missed
@@ -457,7 +461,7 @@ embedded one, on your corrections: benign text that it flags and attacks that
 it misses.
 
 ```rust
-use string2fingerprint::model::Model;
+use blackhash::model::Model;
 
 let mut corrections = Dataset::new();
 corrections.extend_from_lines(&std::fs::read("flagged_benign.txt")?, CategorySet::EMPTY)?;
@@ -482,17 +486,17 @@ code. In `Cargo.toml`:
 
 ```toml
 [dependencies]
-string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint" }
+blackhash = { git = "https://github.com/OxiBelt/blackhash" }
 
 [build-dependencies]
-string2fingerprint = { git = "https://github.com/OxiBelt/string2fingerprint", features = ["build"] }
+blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["build"] }
 
 # Cargo compiles build dependencies without optimization by default, which
 # makes training about 20 times slower.
-[profile.dev.package.string2fingerprint]
+[profile.dev.package.blackhash]
 opt-level = 3
 
-[profile.release.package.string2fingerprint]
+[profile.release.package.blackhash]
 opt-level = 3
 ```
 
@@ -505,9 +509,9 @@ crate, the profile belongs in that root manifest.
 In `build.rs`:
 
 ```rust
-use string2fingerprint::build::{ModelBuild, Source};
-use string2fingerprint::eval::Objective;
-use string2fingerprint::{Threshold, Thresholds};
+use blackhash::build::{ModelBuild, Source};
+use blackhash::eval::Objective;
+use blackhash::{Threshold, Thresholds};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     ModelBuild::new("waf")
@@ -527,20 +531,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 In the crate:
 
 ```rust
-use string2fingerprint::{Scorer, Thresholds};
+use blackhash::{Scorer, Thresholds};
 
-const THRESHOLDS: Thresholds = match string2fingerprint::include_thresholds!("waf") {
+const THRESHOLDS: Thresholds = match blackhash::include_thresholds!("waf") {
     Some(thresholds) => thresholds,
     None => panic!("the build script wrote valid thresholds"),
 };
 
-let model = string2fingerprint::include_model!("waf")?;
+let model = blackhash::include_model!("waf")?;
 let flagged = Scorer::with_model(model).score(input).flagged(&THRESHOLDS);
 ```
 
 `ModelBuild::run` returns the evaluation on the held-out samples, so that
 the build script can fail the build when the model is not good enough. Set
-`STRING2FINGERPRINT_MODEL_WAF` to the path of a model file, relative to the
+`BLACKHASH_MODEL_WAF` to the path of a model file, relative to the
 package directory, to build with that model in place of training. The build
 then prints a warning that names the file. `tests/downstream/` is a complete
 example, and
