@@ -20,7 +20,7 @@ import zlib
 from io import BytesIO
 
 
-REPOSITORY = "OxiBelt/string2fingerprint"
+REPOSITORY = "OxiBelt/blackhash"
 API_ROOT = "https://api.github.com"
 API_ORIGIN = ("https", "api.github.com", 443)
 MAX_AGE = dt.timedelta(days=90)
@@ -31,7 +31,7 @@ MAX_API_BYTES = 2 * 1024 * 1024
 MAX_ZIP_BYTES = 8 * 1024 * 1024
 MAX_REPORT_BYTES = 2 * 1024 * 1024
 MAX_ZIP_FILES = 20
-USER_AGENT = "string2fingerprint-robustness-history"
+USER_AGENT = "blackhash-robustness-history"
 
 
 class FetchError(ValueError):

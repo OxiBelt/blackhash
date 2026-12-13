@@ -4,7 +4,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 profile=s2fp-replay
 namespace=s2fp-replay
-image=string2fingerprint-replay:local
+image=blackhash-replay:local
 umask 077
 if [[ $# -lt 1 ]]; then
   echo "usage: $0 EMPTY_WORK_DIRECTORY [--smoke] [--external-corpus FILE --external-manifest FILE] --only NAME [NAME ...]" >&2
