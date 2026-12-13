@@ -1,4 +1,4 @@
-//! Fuzz harnesses for string2fingerprint.
+//! Fuzz harnesses for blackhash.
 //!
 //! Each module is the body of the fuzz target of the same name in
 //! `fuzz_targets/`, with a `run` function that takes the fuzzer's bytes and

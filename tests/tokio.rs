@@ -11,11 +11,11 @@ use std::task::{Context, Poll, Wake, Waker};
 use std::thread;
 use std::time::Duration;
 
-use string2fingerprint::fingerprint::{Fingerprint, fingerprints};
-use string2fingerprint::model::{DEFAULT_MODEL, EmbeddedModel, ModelError};
-use string2fingerprint::prelude::*;
-use string2fingerprint::tokio::fingerprint::FingerprintReader;
-use string2fingerprint::tokio::{
+use blackhash::fingerprint::{Fingerprint, fingerprints};
+use blackhash::model::{DEFAULT_MODEL, EmbeddedModel, ModelError};
+use blackhash::prelude::*;
+use blackhash::tokio::fingerprint::FingerprintReader;
+use blackhash::tokio::{
     AsyncDetectionStream, AsyncDetector, AsyncScoreStream, AsyncScorer, DEFAULT_INLINE_LIMIT,
 };
 use tempfile::{Builder, TempDir};
@@ -507,13 +507,13 @@ fn fingerprint_readers_give_the_windows_of_the_whole_input() {
 fn models_load_from_bytes_and_files() {
     runtime().block_on(async {
         for model in EmbeddedModel::ALL {
-            let parsed = string2fingerprint::tokio::model::from_bytes(model.bytes())
+            let parsed = blackhash::tokio::model::from_bytes(model.bytes())
                 .await
                 .expect("embedded models are valid");
             assert_eq!(parsed, model.load());
         }
         assert_eq!(
-            string2fingerprint::tokio::model::from_bytes(Vec::new()).await,
+            blackhash::tokio::model::from_bytes(Vec::new()).await,
             Err(ModelError::Truncated)
         );
 
@@ -521,12 +521,12 @@ fn models_load_from_bytes_and_files() {
         let result = async {
             let good = dir.path().join("default.s2fp");
             write_model_fixture(&good, DEFAULT_MODEL).await?;
-            let model = string2fingerprint::tokio::model::read(&good).await?;
-            assert_eq!(model, string2fingerprint::model::Model::embedded());
+            let model = blackhash::tokio::model::read(&good).await?;
+            assert_eq!(model, blackhash::model::Model::embedded());
 
             let bad = dir.path().join("bad.s2fp");
             write_model_fixture(&bad, b"not a model").await?;
-            let error = string2fingerprint::tokio::model::read(&bad)
+            let error = blackhash::tokio::model::read(&bad)
                 .await
                 .expect_err("not a model");
             assert_eq!(error.kind(), io::ErrorKind::InvalidData);
@@ -539,12 +539,12 @@ fn models_load_from_bytes_and_files() {
 
             let long = dir.path().join("long.s2fp");
             write_model_fixture(&long, &vec![0u8; 8 << 20]).await?;
-            let error = string2fingerprint::tokio::model::read(&long)
+            let error = blackhash::tokio::model::read(&long)
                 .await
                 .expect_err("too long");
             assert_eq!(error.kind(), io::ErrorKind::InvalidData);
 
-            let missing = string2fingerprint::tokio::model::read(dir.path().join("missing"))
+            let missing = blackhash::tokio::model::read(dir.path().join("missing"))
                 .await
                 .expect_err("missing");
             assert_eq!(missing.kind(), io::ErrorKind::NotFound);
@@ -614,8 +614,7 @@ fn every_future_completes_without_a_runtime() {
     assert_eq!(parallel, vec![detection; 3]);
     let read = block_on_without_runtime(detector.detect_reader(&input[..]));
     assert_eq!(read.expect("no read fails"), detection);
-    let model =
-        block_on_without_runtime(string2fingerprint::tokio::model::from_bytes(DEFAULT_MODEL));
+    let model = block_on_without_runtime(blackhash::tokio::model::from_bytes(DEFAULT_MODEL));
     assert!(model.is_ok());
 }
 
@@ -688,7 +687,7 @@ fn futures_and_streams_can_be_spawned_and_shared() {
         let headers = [String::from("Host: example.com"), String::from("X-Id: 1")];
         let fields = scorer.score_fields(headers.iter().map(|header| header.as_bytes().to_vec()));
         let path = std::path::PathBuf::from("missing.s2fp");
-        let model = string2fingerprint::tokio::model::read(&path);
+        let model = blackhash::tokio::model::read(&path);
         drop(headers);
         drop(path);
         let fields = tokio::spawn(fields).await.expect("the task completes");
@@ -705,7 +704,7 @@ fn futures_and_streams_can_be_spawned_and_shared() {
 
 #[test]
 fn the_prelude_names_the_asynchronous_items() {
-    use string2fingerprint::prelude::{AsyncDetector as Detector2, AsyncScorer as Scorer2};
+    use blackhash::prelude::{AsyncDetector as Detector2, AsyncScorer as Scorer2};
     let detector = Detector2::default();
     assert_eq!(detector.inline_limit(), DEFAULT_INLINE_LIMIT);
     assert_eq!(Scorer2::default().inline_limit(), DEFAULT_INLINE_LIMIT);

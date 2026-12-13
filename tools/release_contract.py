@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "train"))
 from model_reference import parse_model
 
-NAME = "string2fingerprint"
+NAME = "blackhash"
 DEV = "0.0.0-dev"
 LOCKFILES = ("Cargo.lock", "tests/downstream/Cargo.lock", "fuzz/Cargo.lock")
 MODELS = tuple(f"models/{name}.s2fp" for name in ("compact", "default", "large", "strict"))
@@ -99,12 +99,12 @@ def validate(version: str, revision: str, *, local: bool = False) -> tuple[str, 
     tag = f"refs/tags/{version}"
     if local:
         if git("remote", "get-url", "origin") not in {
-            "https://github.com/OxiBelt/string2fingerprint.git",
-            "https://github.com/OxiBelt/string2fingerprint",
-            "git@github.com:OxiBelt/string2fingerprint.git",
+            "https://github.com/OxiBelt/blackhash.git",
+            "https://github.com/OxiBelt/blackhash",
+            "git@github.com:OxiBelt/blackhash.git",
         }:
             raise ValueError("local staging requires the canonical origin")
-    elif (os.environ.get("GITHUB_REPOSITORY") != "OxiBelt/string2fingerprint"
+    elif (os.environ.get("GITHUB_REPOSITORY") != "OxiBelt/blackhash"
           or os.environ.get("GITHUB_REF") != tag):
         raise ValueError("release must run in the canonical repository from the exact tag ref")
     commit = git("rev-parse", f"{tag}^{{commit}}")

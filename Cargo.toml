@@ -1,11 +1,11 @@
 [package]
-name = "string2fingerprint"
+name = "blackhash"
 version = "0.0.0-dev"
 edition = "2024"
 rust-version = "1.100.0"
 license = "Apache-2.0"
 description = "Scores untrusted text for malformed content and escape attempts using SIMD fingerprinting"
-repository = "https://github.com/OxiBelt/string2fingerprint"
+repository = "https://github.com/OxiBelt/blackhash"
 publish = false
 include = [
     "/src/**",
@@ -24,19 +24,19 @@ include = [
 ]
 
 [features]
-# Training of models on labeled samples, in `string2fingerprint::train`.
+# Training of models on labeled samples, in `blackhash::train`.
 train = []
 # Training of a model in the build script of a dependent crate, in
-# `string2fingerprint::build`.
+# `blackhash::build`.
 build = ["train"]
 # Asynchronous scoring and detection on Tokio, in
-# `string2fingerprint::tokio`. Work that would hold a runtime worker runs on
+# `blackhash::tokio`. Work that would hold a runtime worker runs on
 # Tokio's blocking pool, which needs Tokio's `rt` feature; that adds no
 # dependency, and an application that runs a Tokio runtime enables it
 # already.
 tokio = ["dep:tokio", "tokio/rt"]
 # A white-box search for rewrites of attacks that a detector does not flag,
-# in `string2fingerprint::evasion`, to measure a model before relying on it.
+# in `blackhash::evasion`, to measure a model before relying on it.
 evasion = []
 
 [dependencies]

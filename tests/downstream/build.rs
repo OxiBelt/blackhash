@@ -1,10 +1,10 @@
 //! Trains the model of the fixture while the fixture is compiled.
 
-use string2fingerprint::build::{ModelBuild, Source};
-use string2fingerprint::eval::Objective;
-use string2fingerprint::train::TrainConfig;
-use string2fingerprint::version::VersionReq;
-use string2fingerprint::{Threshold, Thresholds, VERSION};
+use blackhash::build::{ModelBuild, Source};
+use blackhash::eval::Objective;
+use blackhash::train::TrainConfig;
+use blackhash::version::VersionReq;
+use blackhash::{Threshold, Thresholds, VERSION};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // A small network that a few dozen steps fit to the development set.

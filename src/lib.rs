@@ -1,7 +1,7 @@
 //! Scores untrusted text for how malformed it looks and whether it attempts
 //! to escape the context it will be placed in.
 //!
-//! `string2fingerprint` is meant for places that receive arbitrary bytes from
+//! `blackhash` is meant for places that receive arbitrary bytes from
 //! an untrusted source, such as a web reverse proxy. It reduces the input to
 //! fixed-size fingerprints, runs them through a small 8-bit quantized neural
 //! network, and returns one score for each [`Category`].
@@ -33,7 +33,7 @@
 //! Your application decides how to act on them.
 //!
 //! ```
-//! use string2fingerprint::prelude::*;
+//! use blackhash::prelude::*;
 //!
 //! let detector = Detector::new();
 //! let detection = detector.detect(b"/search?q=1%27%20OR%20%271%27=%271");
@@ -51,10 +51,10 @@
 //!
 //! | Feature | API | Purpose |
 //! | --- | --- | --- |
-//! | `tokio` | `string2fingerprint::tokio` | Score and detect through Tokio, with blocking-pool offload and async I/O. |
-//! | `train` | `string2fingerprint::train` | Train a model on labeled samples. |
-//! | `build` | `string2fingerprint::build` | Train and optionally calibrate in a downstream build script. Enables `train`. |
-//! | `evasion` | `string2fingerprint::evasion` | Measure model robustness on test inputs. |
+//! | `tokio` | `blackhash::tokio` | Score and detect through Tokio, with blocking-pool offload and async I/O. |
+//! | `train` | `blackhash::train` | Train a model on labeled samples. |
+//! | `build` | `blackhash::build` | Train and optionally calibrate in a downstream build script. Enables `train`. |
+//! | `evasion` | `blackhash::evasion` | Measure model robustness on test inputs. |
 //!
 //! Once a build script has generated the files, [`include_model!`] and
 //! [`include_thresholds!`] can embed them in the calling crate.
@@ -73,10 +73,10 @@
 //! | Windows | [`Scorer::windows`], [`Scorer::score_fingerprint`], [`Scorer::logits`] |
 //!
 //! ```
-//! use string2fingerprint::fingerprint::Fingerprinter;
-//! use string2fingerprint::kernel::Kernel;
-//! use string2fingerprint::model::{Logits, Model};
-//! use string2fingerprint::Scorer;
+//! use blackhash::fingerprint::Fingerprinter;
+//! use blackhash::kernel::Kernel;
+//! use blackhash::model::{Logits, Model};
+//! use blackhash::Scorer;
 //!
 //! // The stages by hand give what the scorer gives.
 //! let input = b"<img src=x onerror=alert(document.domain)>";
@@ -92,10 +92,10 @@
 //! ```
 
 #[cfg(not(target_os = "linux"))]
-compile_error!("`string2fingerprint` supports Linux targets only");
+compile_error!("`blackhash` supports Linux targets only");
 
 #[cfg(all(target_os = "linux", target_arch = "s390x"))]
-compile_error!("string2fingerprint does not support Linux on s390x");
+compile_error!("blackhash does not support Linux on s390x");
 
 mod backend;
 #[cfg(feature = "build")]
@@ -153,9 +153,9 @@ pub const VERSION: version::Version = match version::Version::parse(env!("CARGO_
 /// This example runs in a downstream crate with that build script.
 ///
 /// ```ignore
-/// use string2fingerprint::Scorer;
+/// use blackhash::Scorer;
 ///
-/// let model = string2fingerprint::include_model!("waf").expect("the build script validated the model");
+/// let model = blackhash::include_model!("waf").expect("the build script validated the model");
 /// let scorer = Scorer::with_model(model);
 /// ```
 #[macro_export]
@@ -183,9 +183,9 @@ macro_rules! include_model {
 /// the named model. The thresholds can initialize a constant.
 ///
 /// ```ignore
-/// use string2fingerprint::Thresholds;
+/// use blackhash::Thresholds;
 ///
-/// const THRESHOLDS: Thresholds = match string2fingerprint::include_thresholds!("waf") {
+/// const THRESHOLDS: Thresholds = match blackhash::include_thresholds!("waf") {
 ///     Some(thresholds) => thresholds,
 ///     None => panic!("the build script wrote valid thresholds"),
 /// };

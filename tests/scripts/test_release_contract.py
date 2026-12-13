@@ -44,13 +44,13 @@ class ReleaseSectionTests(unittest.TestCase):
                     release_contract.release_section(version, changelog)
 
     def test_rejects_unexpected_event_ref(self):
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "OxiBelt/string2fingerprint",
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "OxiBelt/blackhash",
                                      "GITHUB_REF": "refs/heads/main"}):
             with self.assertRaisesRegex(ValueError, "exact tag ref"):
                 release_contract.validate("1.2.3", "a" * 40)
 
     def test_rejects_wrong_event_commit(self):
-        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "OxiBelt/string2fingerprint",
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY": "OxiBelt/blackhash",
                                      "GITHUB_REF": "refs/tags/1.2.3"}), \
                 patch.object(release_contract, "git", side_effect=["b" * 40, "b" * 40, "a" * 40]):
             with self.assertRaisesRegex(ValueError, "event revision differ"):
@@ -64,8 +64,8 @@ class DevelopmentVersionTests(unittest.TestCase):
         self.git("init", "-q")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
-        self.manifest = '[package]\nname = "string2fingerprint"\nversion = "0.0.0-dev"\npublish = false\n'
-        self.lock = 'version = 4\n\n[[package]]\nname = "string2fingerprint"\nversion = "0.0.0-dev"\n'
+        self.manifest = '[package]\nname = "blackhash"\nversion = "0.0.0-dev"\npublish = false\n'
+        self.lock = 'version = 4\n\n[[package]]\nname = "blackhash"\nversion = "0.0.0-dev"\n'
         (self.root / "Cargo.toml").write_text(self.manifest)
         for name in release_contract.LOCKFILES:
             path = self.root / name
@@ -108,7 +108,7 @@ class DevelopmentVersionTests(unittest.TestCase):
             release_contract.check_dev(self.commit())
 
     def test_stage_changes_only_the_local_package_version(self):
-        registry = '\n[[package]]\nname = "string2fingerprint"\nversion = "0.0.0-dev"\nsource = "registry+fixture"\n'
+        registry = '\n[[package]]\nname = "blackhash"\nversion = "0.0.0-dev"\nsource = "registry+fixture"\n'
         for path in release_contract.LOCKFILES:
             (self.root / path).write_text(self.lock + registry)
         release_contract.patch_metadata(self.root, "0.1.0-beta.1")

@@ -17,7 +17,7 @@ use crate::{Backend, ScoreStream, Scores};
 /// A scorer is immutable. Share one between threads by reference.
 ///
 /// ```
-/// use string2fingerprint::{Category, Scorer};
+/// use blackhash::{Category, Scorer};
 ///
 /// let scorer = Scorer::new();
 /// let scores = scorer.score(b"/search?q=1%27%20OR%20%271%27=%271");
@@ -57,15 +57,15 @@ impl Scorer {
     /// as one [`ScorerError`].
     ///
     /// ```
-    /// use string2fingerprint::model::EmbeddedModel;
-    /// use string2fingerprint::{Backend, Scorer};
+    /// use blackhash::model::EmbeddedModel;
+    /// use blackhash::{Backend, Scorer};
     ///
     /// let scorer = Scorer::builder()
     ///     .embedded(EmbeddedModel::Compact)
     ///     .backend(Backend::Scalar)
     ///     .build()?;
     /// assert_eq!(scorer.backend(), Backend::Scalar);
-    /// # Ok::<(), string2fingerprint::ScorerError>(())
+    /// # Ok::<(), blackhash::ScorerError>(())
     /// ```
     pub fn builder() -> ScorerBuilder {
         ScorerBuilder::new()
@@ -221,7 +221,7 @@ impl Scorer {
     /// [`Scorer::stream`] so windows can span chunk boundaries.
     ///
     /// ```
-    /// use string2fingerprint::{Category, Scorer};
+    /// use blackhash::{Category, Scorer};
     ///
     /// let scorer = Scorer::new();
     /// let fields: [&[u8]; 3] = [b"/search", b"q=shoes", b"X-Id: 1\r\nSet-Cookie: a=b"];
@@ -319,7 +319,7 @@ impl Scorer {
     /// ```
     /// use std::io::Read;
     ///
-    /// use string2fingerprint::Scorer;
+    /// use blackhash::Scorer;
     ///
     /// let body: &[u8] = b"name=alice&comment=hello";
     /// let scorer = Scorer::new();
@@ -364,7 +364,7 @@ impl Scorer {
     /// [`MIN_INPUT_LEN`](crate::fingerprint::MIN_INPUT_LEN) has none.
     ///
     /// ```
-    /// use string2fingerprint::{Category, Scorer};
+    /// use blackhash::{Category, Scorer};
     ///
     /// let scorer = Scorer::new();
     /// let mut input = vec![b'a'; 2000];

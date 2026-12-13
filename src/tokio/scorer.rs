@@ -29,8 +29,8 @@ use crate::{Scorer, Scores, WindowScores};
 /// of the [`Scorer`] methods of the same name.
 ///
 /// ```
-/// use string2fingerprint::tokio::AsyncScorer;
-/// use string2fingerprint::Category;
+/// use blackhash::tokio::AsyncScorer;
+/// use blackhash::Category;
 ///
 /// # #[tokio::main(flavor = "current_thread")]
 /// # async fn main() {
@@ -315,7 +315,7 @@ impl AsyncScorer {
     /// [`AsyncReadExt::take`](https://docs.rs/tokio/1/tokio/io/trait.AsyncReadExt.html#method.take):
     ///
     /// ```
-    /// use string2fingerprint::tokio::AsyncScorer;
+    /// use blackhash::tokio::AsyncScorer;
     /// use tokio::io::AsyncReadExt;
     ///
     /// # #[tokio::main(flavor = "current_thread")]

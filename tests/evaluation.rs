@@ -6,8 +6,8 @@
 //! calibrated thresholds do what their objective promises on the samples
 //! they were chosen on. They assume nothing about the scores themselves.
 
-use string2fingerprint::eval::{Evaluation, Objective, Tally};
-use string2fingerprint::{Category, CategorySet, Scorer, Scores, Threshold, Thresholds};
+use blackhash::eval::{Evaluation, Objective, Tally};
+use blackhash::{Category, CategorySet, Scorer, Scores, Threshold, Thresholds};
 
 const ATTACKS: &str = include_str!("data/attacks.tsv");
 const BENIGN: &str = include_str!("data/benign.txt");

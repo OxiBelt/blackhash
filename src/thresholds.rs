@@ -11,7 +11,7 @@ use crate::{Category, CategorySet};
 /// category off.
 ///
 /// ```
-/// use string2fingerprint::Threshold;
+/// use blackhash::Threshold;
 ///
 /// assert!(Threshold::at(192).flags(192));
 /// assert!(!Threshold::at(192).flags(191));
@@ -105,7 +105,7 @@ impl fmt::Display for Threshold {
 /// threshold to each category.
 ///
 /// ```
-/// use string2fingerprint::{Category, Scorer, Threshold, Thresholds};
+/// use blackhash::{Category, Scorer, Threshold, Thresholds};
 ///
 /// let thresholds = Thresholds::uniform(Threshold::at(192))
 ///     .with(Category::CommandInjection, Threshold::at(230))

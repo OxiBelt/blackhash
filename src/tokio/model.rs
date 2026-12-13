@@ -8,10 +8,10 @@
 //! reads the file there too, as [`tokio::fs`] does.
 //!
 //! ```no_run
-//! use string2fingerprint::tokio::AsyncScorer;
+//! use blackhash::tokio::AsyncScorer;
 //!
 //! # async fn run() -> std::io::Result<()> {
-//! let model = string2fingerprint::tokio::model::read("models/waf.s2fp").await?;
+//! let model = blackhash::tokio::model::read("models/waf.s2fp").await?;
 //! let scorer = AsyncScorer::from(model);
 //! let scores = scorer.score(b"q=1' OR '1'='1".to_vec()).await;
 //! # let _ = scores;
@@ -51,12 +51,12 @@ const MAX_FILE_LEN: usize = 4
 /// the model is parsed when the future is first polled.
 ///
 /// ```
-/// use string2fingerprint::model::DEFAULT_MODEL;
+/// use blackhash::model::DEFAULT_MODEL;
 ///
 /// # #[tokio::main(flavor = "current_thread")]
-/// # async fn main() -> Result<(), string2fingerprint::model::ModelError> {
-/// let model = string2fingerprint::tokio::model::from_bytes(DEFAULT_MODEL).await?;
-/// assert_eq!(model, string2fingerprint::model::Model::embedded());
+/// # async fn main() -> Result<(), blackhash::model::ModelError> {
+/// let model = blackhash::tokio::model::from_bytes(DEFAULT_MODEL).await?;
+/// assert_eq!(model, blackhash::model::Model::embedded());
 /// # Ok(())
 /// # }
 /// ```
@@ -89,7 +89,7 @@ where
 /// ```
 /// use std::io;
 ///
-/// use string2fingerprint::model::ModelError;
+/// use blackhash::model::ModelError;
 ///
 /// fn model_error(error: &io::Error) -> Option<&ModelError> {
 ///     error.get_ref()?.downcast_ref()

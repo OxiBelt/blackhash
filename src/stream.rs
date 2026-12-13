@@ -21,7 +21,7 @@ use crate::{Scorer, Scores};
 /// feed it.
 ///
 /// ```
-/// use string2fingerprint::{Category, Scorer};
+/// use blackhash::{Category, Scorer};
 ///
 /// let scorer = Scorer::new();
 /// let body = b"name=alice&comment=%3Cscript%3Ealert(document.cookie)%3C%2Fscript%3E";

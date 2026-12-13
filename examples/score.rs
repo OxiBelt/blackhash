@@ -14,8 +14,8 @@ use std::fs;
 use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
-use string2fingerprint::model::{EmbeddedModel, Model};
-use string2fingerprint::{Category, Scorer};
+use blackhash::model::{EmbeddedModel, Model};
+use blackhash::{Category, Scorer};
 
 fn run(model: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     let scorer = match model {

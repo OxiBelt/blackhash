@@ -60,14 +60,14 @@
 //! the crate version.
 //!
 //! ```
-//! use string2fingerprint::fingerprint::LAYOUT_VERSION;
-//! use string2fingerprint::model::{EmbeddedModel, Metadata, Model, ModelError};
-//! use string2fingerprint::version::VersionReq;
+//! use blackhash::fingerprint::LAYOUT_VERSION;
+//! use blackhash::model::{EmbeddedModel, Metadata, Model, ModelError};
+//! use blackhash::version::VersionReq;
 //!
 //! let bytes = EmbeddedModel::Compact.bytes();
 //! let metadata = Metadata::read(bytes)?;
 //! assert_eq!(metadata.layout_version(), &LAYOUT_VERSION);
-//! assert!(metadata.library_requirement().matches(&string2fingerprint::VERSION));
+//! assert!(metadata.library_requirement().matches(&blackhash::VERSION));
 //!
 //! // A model for releases from 9.0 on does not load in this crate.
 //! let future: VersionReq = ">=9.0.0".parse().expect("valid requirement");
@@ -89,9 +89,9 @@
 //! keeps the accumulators and activations of every layer.
 //!
 //! ```
-//! use string2fingerprint::fingerprint::fingerprints;
-//! use string2fingerprint::kernel::Kernel;
-//! use string2fingerprint::model::Model;
+//! use blackhash::fingerprint::fingerprints;
+//! use blackhash::kernel::Kernel;
+//! use blackhash::model::Model;
 //!
 //! let model = Model::embedded();
 //! let window = fingerprints(b"1' OR '1'='1").next().expect("input has a window");
@@ -716,8 +716,8 @@ static STRICT_MODEL: &[u8] = include_bytes!("../models/strict.s2fp");
 /// whose documentation lists the presets and the measured results of each.
 ///
 /// ```
-/// use string2fingerprint::model::EmbeddedModel;
-/// use string2fingerprint::Scorer;
+/// use blackhash::model::EmbeddedModel;
+/// use blackhash::Scorer;
 ///
 /// let scorer = Scorer::with_embedded(EmbeddedModel::Compact);
 /// assert_eq!(EmbeddedModel::from_name("compact"), Some(EmbeddedModel::Compact));
@@ -905,9 +905,9 @@ impl Model {
     /// [`Model::with_metadata`] replaces it.
     ///
     /// ```
-    /// use string2fingerprint::Category;
-    /// use string2fingerprint::fingerprint::FINGERPRINT_LEN;
-    /// use string2fingerprint::model::{LayerParameters, Model};
+    /// use blackhash::Category;
+    /// use blackhash::fingerprint::FINGERPRINT_LEN;
+    /// use blackhash::model::{LayerParameters, Model};
     ///
     /// // A model with one layer and no evidence: every score is 128.
     /// let layer = LayerParameters {
@@ -918,7 +918,7 @@ impl Model {
     /// };
     /// let model = Model::from_layers(vec![layer])?;
     /// assert_eq!(Model::from_bytes(&model.to_bytes())?, model);
-    /// # Ok::<(), string2fingerprint::model::ModelError>(())
+    /// # Ok::<(), blackhash::model::ModelError>(())
     /// ```
     ///
     /// # Errors

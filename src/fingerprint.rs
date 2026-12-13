@@ -16,7 +16,7 @@
 //! arrives in parts, such as a request body read from a socket.
 //!
 //! ```
-//! use string2fingerprint::fingerprint::{self, Section};
+//! use blackhash::fingerprint::{self, Section};
 //!
 //! let input = b"../etc/passwd";
 //! let window = fingerprint::fingerprints(input).next().expect("input has a window");
@@ -115,7 +115,7 @@ const _: () = {
 /// reasons for the split.
 ///
 /// ```
-/// use string2fingerprint::fingerprint::{FINGERPRINT_LEN, Section};
+/// use blackhash::fingerprint::{FINGERPRINT_LEN, Section};
 ///
 /// assert_eq!(Section::ALL[0].range().start, 0);
 /// assert_eq!(Section::ALL[4].range().end, FINGERPRINT_LEN);
@@ -557,7 +557,7 @@ pub const fn window_count(len: usize) -> usize {
 /// Consecutive windows share one block.
 ///
 /// ```
-/// use string2fingerprint::fingerprint::window_range;
+/// use blackhash::fingerprint::window_range;
 ///
 /// assert_eq!(window_range(100, 0), Some(0..100));
 /// assert_eq!(window_range(600, 1), Some(256..600));
@@ -678,7 +678,7 @@ impl FusedIterator for Fingerprints<'_> {}
 /// much for a stack.
 ///
 /// ```
-/// use string2fingerprint::fingerprint::{Fingerprint, Fingerprinter, fingerprints};
+/// use blackhash::fingerprint::{Fingerprint, Fingerprinter, fingerprints};
 ///
 /// let body = vec![b'a'; 1000];
 /// let mut streamed: Vec<Fingerprint> = Vec::new();

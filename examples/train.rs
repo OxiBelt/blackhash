@@ -50,11 +50,11 @@ use std::fmt;
 use std::fs;
 use std::process::ExitCode;
 
-use string2fingerprint::eval::Evaluation;
-use string2fingerprint::model::{EmbeddedModel, Model};
-use string2fingerprint::train::{Costs, Dataset, EpochReport, TrainConfig, Trainer};
-use string2fingerprint::version::VersionReq;
-use string2fingerprint::{Category, CategorySet, Scorer, Threshold};
+use blackhash::eval::Evaluation;
+use blackhash::model::{EmbeddedModel, Model};
+use blackhash::train::{Costs, Dataset, EpochReport, TrainConfig, Trainer};
+use blackhash::version::VersionReq;
+use blackhash::{Category, CategorySet, Scorer, Threshold};
 
 const USAGE: &str =
     "usage: train [--corpus FILE] [--benign FILE] [--labeled FILE] [OPTION]... --out MODEL";
@@ -202,10 +202,10 @@ fn parse(arguments: &[String]) -> Result<Option<Options>, Failure> {
                 let requirement: VersionReq = value
                     .parse()
                     .map_err(|error| Failure::usage(format!("`{option} {value}`: {error}")))?;
-                if !requirement.matches(&string2fingerprint::VERSION) {
+                if !requirement.matches(&blackhash::VERSION) {
                     return Err(Failure::usage(format!(
                         "`{option} {requirement}` does not match this library, version {}",
-                        string2fingerprint::VERSION
+                        blackhash::VERSION
                     )));
                 }
                 library_requirement = Some(requirement);

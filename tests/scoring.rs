@@ -1,8 +1,8 @@
 //! End-to-end checks of the public scoring API with the embedded model.
 
-use string2fingerprint::fingerprint::{BLOCK_LEN, MIN_INPUT_LEN, fingerprints, window_count};
-use string2fingerprint::model::EmbeddedModel;
-use string2fingerprint::{Backend, Category, Scorer, Scores};
+use blackhash::fingerprint::{BLOCK_LEN, MIN_INPUT_LEN, fingerprints, window_count};
+use blackhash::model::EmbeddedModel;
+use blackhash::{Backend, Category, Scorer, Scores};
 
 /// A small deterministic generator, so that the tests need no dependency.
 struct Rng(u64);

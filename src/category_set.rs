@@ -13,7 +13,7 @@ use crate::Category;
 /// threshold. The empty set labels benign text.
 ///
 /// ```
-/// use string2fingerprint::{Category, CategorySet};
+/// use blackhash::{Category, CategorySet};
 ///
 /// let labels = CategorySet::from(Category::SqlInjection) | Category::Obfuscation;
 /// let flagged = CategorySet::from(Category::SqlInjection) | Category::Malformed;
@@ -202,7 +202,7 @@ impl core::error::Error for ParseCategorySetError {}
 /// name are ignored, and a name can repeat.
 ///
 /// ```
-/// use string2fingerprint::{Category, CategorySet};
+/// use blackhash::{Category, CategorySet};
 ///
 /// let labels: CategorySet = "sql_injection,obfuscation".parse().unwrap();
 /// assert!(labels.contains(Category::SqlInjection));

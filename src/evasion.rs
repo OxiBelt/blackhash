@@ -23,8 +23,8 @@
 //! [`Search::evade_all`] makes the search aim for the second.
 //!
 //! ```
-//! use string2fingerprint::evasion::{Rewrite, Search};
-//! use string2fingerprint::{Category, Detector};
+//! use blackhash::evasion::{Rewrite, Search};
+//! use blackhash::{Category, Detector};
 //!
 //! let detector = Detector::new();
 //! let payload = b"1' UNION SELECT username, password FROM users--";

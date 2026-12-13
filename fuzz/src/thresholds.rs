@@ -14,7 +14,7 @@
 //! - For each score array, a category is flagged exactly when its score is
 //!   at least its threshold, and never under `Threshold::NEVER`.
 
-use string2fingerprint::{Category, CategorySet, Detection, Scores, Threshold, Thresholds};
+use blackhash::{Category, CategorySet, Detection, Scores, Threshold, Thresholds};
 
 /// Runs the harness on the fuzzer's bytes.
 pub fn run(data: &[u8]) {

@@ -31,8 +31,8 @@
 
 use std::sync::OnceLock;
 
-use string2fingerprint::Backend;
-use string2fingerprint::kernel::{Kernel, Weights, WeightsError};
+use blackhash::Backend;
+use blackhash::kernel::{Kernel, Weights, WeightsError};
 
 use crate::{Input, cycle, expect_ok};
 

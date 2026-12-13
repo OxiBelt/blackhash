@@ -1,6 +1,6 @@
 //! Verify the hashed feature collision used by the independent holdout.
 
-use string2fingerprint::fingerprint::{Section, ngrams, shape_class};
+use blackhash::fingerprint::{Section, ngrams, shape_class};
 
 fn feature(bytes: &[u8; 3]) -> usize {
     ngrams(bytes)

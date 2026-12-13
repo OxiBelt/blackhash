@@ -18,9 +18,9 @@ use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use string2fingerprint::evasion::{Rewrite, Search};
-use string2fingerprint::model::{EmbeddedModel, Model};
-use string2fingerprint::{Category, Detector, Scorer, Threshold, Thresholds};
+use blackhash::evasion::{Rewrite, Search};
+use blackhash::model::{EmbeddedModel, Model};
+use blackhash::{Category, Detector, Scorer, Threshold, Thresholds};
 
 const MAX_MODEL_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_RECORDS: usize = 2048;

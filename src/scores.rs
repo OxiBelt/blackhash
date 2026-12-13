@@ -79,7 +79,7 @@ impl Scores {
     /// are its false positives and `labels - flagged` its false negatives.
     ///
     /// ```
-    /// use string2fingerprint::{Category, Scores, Threshold, Thresholds};
+    /// use blackhash::{Category, Scores, Threshold, Thresholds};
     ///
     /// let scores = Scores::from_array([0, 200, 200, 0, 0, 0, 0, 0]);
     /// let thresholds =
