@@ -1,5 +1,3 @@
 /target/
 __pycache__/
 /tests/downstream/target/
-/deprecated/string2fingerprint/target/
-/deprecated/string2fingerprint/Cargo.lock

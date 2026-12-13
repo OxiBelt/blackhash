@@ -35,9 +35,6 @@ checks. Update it when an entry point, a mitigation, or a check changes.
   targets check the scorer, model files, thresholds, versions, and the kernel
   backends against each other and against reference computations.
 - `tests/scripts/` contains the Markdown checker and its tests.
-- `deprecated/string2fingerprint/` is a crate of its own under the former
-  name. It only re-exports `blackhash` and is published by hand after the
-  `blackhash` version that it depends on.
 - `.github/workflows/` contains the CI workflows.
 - `README.md` gives the project status and contributor entry points.
 - `SECURITY.md` defines the security scope and private reporting process.
