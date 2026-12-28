@@ -34,7 +34,7 @@ RUN --network=none RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust
     && cargo build --release --locked --manifest-path tests/downstream/Cargo.toml --bin blackhash-downstream \
     && cargo build --release --locked --features train,tokio \
         --example score --example train --example kernel_self_test --example model_info \
-        --example detect --example detect_async \
+        --example detect --example detect_async --example fingerprint_corpus \
     && mkdir -p /out/bin /out/data \
     && cp tests/downstream/target/release/blackhash-downstream \
         target/release/examples/score \
@@ -43,6 +43,7 @@ RUN --network=none RUSTUP_TOOLCHAIN="$(sed -n 's/^channel = "\(.*\)"$/\1/p' rust
         target/release/examples/model_info \
         target/release/examples/detect \
         target/release/examples/detect_async \
+        target/release/examples/fingerprint_corpus \
         /out/bin/ \
     && cp tests/data/benign.txt tests/data/attacks.tsv /out/data/
 

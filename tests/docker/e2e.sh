@@ -7,8 +7,10 @@
 #
 # Usage: tests/docker/e2e.sh [--digests FILE]
 #
-# Every container runs without a network, as a user without privileges, on
-# a read-only file system with a small writable `/tmp`. `--digests FILE`
+# Every container runs without a network or capabilities, on a read-only
+# file system with a small writable `/tmp`. The programs run as unprivileged
+# users; corpus fixture setup uses UID 0 only to set the fresh volume's mode.
+# `--digests FILE`
 # writes the SHA-256 of every output that must not depend on the CPU, one
 # `NAME DIGEST` line each, so that the outputs of two hosts can be compared.
 # `BLACKHASH_E2E_IMAGE` names the image, `blackhash-e2e:local` by
@@ -248,6 +250,14 @@ for preset in fast balanced thorough strict; do
 done
 expect_status 2 "detect_async with an unknown preset" detect_async unknown
 expect_status 2 "detect_async with two arguments" detect_async strict extra
+
+echo "== Corpus conversion and output isolation"
+if bash "$repo/tests/docker/corpus.sh" "$image" > "$work/corpus.txt"; then
+  pass "corpus conversion preserves isolated files and supports regeneration"
+  record "corpus-outputs" "$work/corpus.txt"
+else
+  fail "corpus conversion or output isolation failed"
+fi
 
 echo "== Training from the command line"
 # The settings of the build script of `tests/downstream/`. Training with

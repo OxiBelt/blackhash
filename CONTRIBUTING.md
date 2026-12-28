@@ -69,6 +69,14 @@ both together:
 tests/docker/e2e.sh
 ```
 
+The corpus-converter checks also use a disposable Docker volume and two
+unprivileged numeric users, 65532 and 65533. They check normal conversion,
+regeneration, failure behavior, and preservation of synthetic private files.
+A setup container prepares only the volume's permissions; every container
+still has no network or capabilities and a read-only root file system.
+The script removes its containers and volume on success or failure. Only
+deterministic output digests enter the architecture comparison.
+
 Use Python 3 for documentation checks and for the tests of the training
 tools. The tests that need NumPy are skipped without it:
 
