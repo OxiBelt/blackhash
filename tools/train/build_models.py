@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build every model in `models.json`: data, features, training, and evaluation.
 
-Run from the repository root. `WORK` is any directory outside the
-repository; it receives the corpus, the features, and the trained models.
+Run from the repository root. `WORK` is an owned private 0700 directory
+outside the repository, below trusted, stable parents. It receives the
+corpus, the features, and the trained models.
 
     python3 -B tools/train/build_models.py --work "$WORK"
     python3 -B tools/train/build_models.py --work "$WORK" --only compact
@@ -32,6 +33,8 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from work_directory import check_work_paths, private_work_directory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -156,14 +159,20 @@ def main(argv: list[str]) -> int:
     if arguments.install:
         parser.error("embedded models use qualified replay; use replay.py --install --from-run RUN --only NAME")
 
-    config = json.loads(arguments.config.read_text())
-    models = [m for m in config["models"] if not arguments.only or m["name"] in arguments.only]
-    if arguments.only and len(models) != len(arguments.only):
-        parser.error("unknown model name in --only")
-    work = arguments.work.resolve()
-    if work == ROOT or ROOT in work.parents:
-        parser.error("--work must be outside the repository")
-    work.mkdir(parents=True, exist_ok=True)
+    try:
+        work = private_work_directory(arguments.work, ROOT)
+        config = json.loads(arguments.config.read_text())
+        models = [m for m in config["models"] if not arguments.only or m["name"] in arguments.only]
+        if arguments.only and len(models) != len(arguments.only):
+            parser.error("unknown model name in --only")
+        artifacts = [f"{name}{suffix}" for name in config["data"]["splits"]
+                     for suffix in (".bin", ".x", ".y", ".x.meta")]
+        artifacts += [Path("out") / f"{model['name']}{suffix}" for model in models
+                      for suffix in (".s2fp", ".golden", ".json")]
+        check_work_paths(work, [*artifacts, "summary.json"], directories=["out"],
+                         inputs=[arguments.config])
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 
     examples = build_examples()
     data = config["data"]

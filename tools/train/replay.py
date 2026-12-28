@@ -21,6 +21,7 @@ import dataset
 import install_replay
 import model_reference
 import replay_sources
+from work_directory import check_work_paths, private_work_directory
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -61,7 +62,7 @@ def source_sha256() -> str:
                 ("train", "replay_mine", "robustness_probe", "fingerprint_corpus", "model_info")]
     sources += [HERE / f"{name}.py" for name in
                 ("adversarial", "attacks", "benign", "corpus", "dataset", "formats",
-                 "obfuscation", "replay", "replay_sources", "model_reference")]
+                 "obfuscation", "replay", "replay_sources", "model_reference", "work_directory")]
     sources += sorted((HERE / "baselines").glob("*.s2fp"))
     sources += [ROOT / "tools/robustness" / f"{name}.py" for name in
                 ("adaptive", "cases", "run", "search")]
@@ -164,6 +165,39 @@ def corpus_digest(rows) -> str:
         digest.update(RECORD.pack(len(payload), mask & 0xFF))
         digest.update(payload)
     return digest.hexdigest()
+
+
+def check_work(work: Path, prepared: bool) -> None:
+    """Check reusable inputs and the next output parent before running tools.
+
+    Each run gets a newly created private directory. Earlier run contents
+    are not reused or traversed, so interrupted runs can remain in place.
+    """
+    check_work_paths(work, ["source-manifest.json", "clean.bin", "val.bin", "test.bin",
+                            "external-retained.bin"], directories=["runs"])
+    if not prepared:
+        if any(work.iterdir()):
+            raise ValueError("--work must be empty without --prepared")
+        return
+    manifest = json.loads((work / "source-manifest.json").read_text())
+    if not isinstance(manifest, dict):
+        raise ValueError("prepared source manifest is invalid")
+    batches = manifest.get("batches")
+    if not isinstance(batches, list):
+        raise ValueError("prepared source batches are invalid")
+    paths = []
+    for batch in batches:
+        if not isinstance(batch, dict):
+            raise ValueError("prepared source batch is invalid")
+        number, category, carrier = (batch.get(key) for key in ("round", "category", "carrier"))
+        if (type(number) is not int or not 1 <= number <= 3 or category not in CATEGORIES[2:]
+                or carrier not in ("query", "form", "other")):
+            raise ValueError("prepared source batch identity is invalid")
+        expected = f"sources/round-{number}/{category}-{carrier}.bin"
+        if batch.get("path") != expected:
+            raise ValueError("prepared source batch path does not match its identity")
+        paths.append(expected)
+    check_work_paths(work, paths)
 
 
 def prepare(work: Path, smoke: bool, external_corpus: Path | None,
@@ -515,23 +549,21 @@ def main(argv: list[str]) -> int:
         return 0
     if args.work is None or args.from_run is not None:
         parser.error("training needs --work and does not use --from-run")
-    work = args.work.resolve()
-    if work == ROOT or ROOT in work.parents:
-        parser.error("--work must be outside the repository")
     if (args.external_corpus is None) != (args.external_manifest is None):
         parser.error("--external-corpus and --external-manifest must be supplied together")
     if args.prepared and args.external_corpus is not None:
         parser.error("external sources are already recorded in prepared inputs")
-    work.mkdir(parents=True, exist_ok=True)
     try:
+        work = private_work_directory(args.work, ROOT)
+        check_work(work, args.prepared)
         tools = binaries(args.binaries)
         prepared = prepare(work, args.smoke, args.external_corpus, args.external_manifest, args.prepared)
         runs = work / "runs"
-        runs.mkdir(exist_ok=True)
+        runs.mkdir(mode=0o700, exist_ok=True)
         for attempt in range(1, 1000):
             result_root = runs / f"run-{attempt:03d}"
             try:
-                result_root.mkdir()
+                result_root.mkdir(mode=0o700)
                 break
             except FileExistsError:
                 continue
