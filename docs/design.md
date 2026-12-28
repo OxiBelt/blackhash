@@ -335,6 +335,32 @@ depends on the library can produce a model from its own labeled samples. The
 feature adds no dependency. Training data is trusted input: a dataset and a
 trainer allocate memory in proportion to the samples they are given.
 
+### Corpus output files
+
+`fingerprint_corpus` writes first-window features, labels, and a completion
+marker at `<features>.meta`. Its CLI and output byte formats are unchanged.
+The input and all three outputs must be distinct paths and distinct existing
+files. Output symlinks, including dangling links, and nonregular files are
+rejected. Input symlinks remain supported. Outputs may have different parents.
+
+All three outputs are staged in exclusive temporary files in their respective
+parents, written through their open handles, and flushed before publication.
+They are created with mode `0600`, subject to the process umask. Existing regular outputs are replaced by
+directory entry, preserving other hard links to the old inode. Staging errors,
+including malformed corpus records, leave an existing complete set intact.
+Before replacing either data file, the converter removes the old metadata;
+new metadata is published only after both data files. A publication failure
+may leave mixed data files, but leaves no completion marker for that set.
+The three replacements are not one atomic transaction and do not promise
+power-loss durability. Cleanup removes only this invocation's temporary files.
+
+Run the converter in private output directories under stable, trusted
+ancestors, with one writer for a given output set. Callers must not replace
+directory components during the operation. Exclusive staging and final-entry
+replacement do not provide a sandbox against hostile ancestor replacement,
+and readers must not race a writer. Readers use the metadata marker only
+after successful conversion or when reusing an idle, complete output set.
+
 ### Samples
 
 A sample is the bytes of one input and the set of its labels. A dataset

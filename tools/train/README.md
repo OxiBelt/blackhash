@@ -67,6 +67,18 @@ fingerprint layout version of the library that extracted them and the
 library requirement `^` its version. `train.py` refuses splits of different
 layouts and records both versions in the model, so that the library refuses
 the model where the layout or the version does not fit.
+
+Use private output directories under stable, trusted ancestors and one writer
+per output set. The converter rejects output symlinks, nonregular files, and
+aliases between the input, features, labels, and metadata. It stages all three
+outputs in exclusive temporary files and replaces existing regular outputs
+with mode `0600` (subject to umask), so other hard links to the old files retain their contents.
+Staging failures preserve a previous complete set. Publication removes old
+metadata before replacing data, then publishes new metadata last. A failure
+during publication can leave mixed data files without metadata: rerun the
+converter before consuming them. This is not a three-file atomic transaction,
+a power-loss guarantee, or protection against hostile directory replacement.
+
 `--library-requirement` states another range of library versions, such as
 `>=0.1.0-dev, <0.3`, in the canonical form of `VersionReq`: operators without
 spaces and comparators separated by `, `. The `model_info` example prints the
