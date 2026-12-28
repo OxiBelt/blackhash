@@ -18,17 +18,35 @@ not part of the library and are not needed to use it.
 | `build_models.py` | Builds every model in `models.json`, from data to evaluation. |
 | `replay_sources.py` | Selects disjoint, reviewed training anchors and validates optional external sources. |
 | `replay.py` | Runs bounded model-guided replay and deterministic Rust fine-tuning. |
+| `work_directory.py` | Checks private work roots and planned artifact paths before training. |
 | `model_reference.py` | Independently scores quantized models and writes golden vectors without NumPy. |
 | `test_*.py` | Tests of the tools. |
 
 ## One-Pass Baseline Procedure
 
-Run the commands from the repository root. `WORK` is any directory outside
-the repository.
+Run the commands from the repository root. Use a private directory outside
+the repository for `WORK`:
 
 ```sh
+WORK="$(mktemp -d)"
 python3 -B tools/train/build_models.py --work "$WORK"
 ```
+
+Both `build_models.py` and `replay.py` create missing work roots with mode
+`0700` and require an existing root to have exactly mode `0700`, owned by
+the effective user. Root paths must have no symlink components and their
+ancestors must remain trusted and stable throughout the run. Existing roots
+with mode `0755` or shared permissions are now refused; the tools do not
+chmod or chown them. To migrate, create a fresh root and copy only reviewed
+regular artifacts into it, without preserving links or shared write access.
+
+Before building binaries or generating data, the tools check planned artifact
+paths and their parents. Existing artifacts must be owned regular files with
+one hard link, and neither artifacts nor their owned parent directories may
+be writable by group or others. Unrelated archives are left alone. Read-only
+external inputs keep their existing access contract, but cannot alias an
+output. These preflight checks do not protect against concurrent replacement
+of ancestors or another process using the same work tree.
 
 `build_models.py` builds the `fingerprint_corpus` and `score` examples,
 generates the splits that `models.json` lists, extracts their fingerprints,
@@ -125,6 +143,9 @@ install a candidate from those records.
 `--prepared` can reuse generated inputs after an interrupted attempt; it
 regenerates the expected clean, validation, and test digests and rejects
 changed splits or an undeclared external corpus before training.
+Prepared source paths must match the generator's category, carrier, and round
+layout. Each attempt reserves a fresh `0700` directory under `WORK/runs/`;
+previous attempts are retained without reusing their output paths.
 
 ```sh
 python3 -B tools/train/replay.py --work "$WORK" --only default

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import struct
+import contextlib
+import io
+import json
 import tempfile
 import unittest
 import os
@@ -73,6 +76,7 @@ class ReplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             replay.prepare(work, True, None, None, False)
+            replay.check_work(work, True)
             external = work / "external-retained.bin"
             external.write_bytes(replay.encode([(0, b"unexpected")]))
             with self.assertRaisesRegex(ValueError, "undeclared external"):
@@ -168,6 +172,94 @@ class ReplayTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "changed during preparation"):
                     replay.prepare(work, True, external, manifest, False)
             self.assertFalse((work / "external-retained.bin").exists())
+
+
+class WorkPreflightTests(unittest.TestCase):
+    def assert_refused_before_tools(self, work, *options):
+        with (mock.patch.object(replay, "binaries") as binaries,
+              mock.patch.object(replay, "prepare") as prepare,
+              mock.patch.object(replay, "run") as run,
+              contextlib.redirect_stderr(io.StringIO())):
+            self.assertEqual(replay.main(["--work", str(work), "--smoke", "--only", "compact", *options]), 1)
+        binaries.assert_not_called()
+        prepare.assert_not_called()
+        run.assert_not_called()
+
+    def test_unsafe_root_and_prepared_paths_are_refused_before_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            work = root / "work"
+            work.mkdir(mode=0o755)
+            work.chmod(0o755)
+            self.assert_refused_before_tools(work, "--prepared")
+            work.chmod(0o700)
+            sentinel = root / "sentinel"
+            sentinel.write_bytes(b"unchanged")
+            for name in ("source-manifest.json", "clean.bin", "val.bin", "test.bin", "external-retained.bin"):
+                path = work / name
+                path.symlink_to(sentinel)
+                with self.subTest(name=name):
+                    self.assert_refused_before_tools(work, "--prepared")
+                    self.assertEqual(sentinel.read_bytes(), b"unchanged")
+                path.unlink()
+            (work / "runs").symlink_to(root, target_is_directory=True)
+            self.assert_refused_before_tools(work, "--prepared")
+
+    def test_prepared_source_identity_and_links_are_checked_before_tools(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            batch = {"round": 1, "category": "sql_injection", "carrier": "query",
+                     "path": "sources/round-1/sql_injection-query.bin"}
+            manifest = work / "source-manifest.json"
+            for changed in ({"path": "../outside.bin"}, {"carrier": "../outside"}):
+                manifest.write_text(json.dumps({"batches": [{**batch, **changed}]}))
+                self.assert_refused_before_tools(work, "--prepared")
+            manifest.write_text(json.dumps({"batches": [batch]}))
+            (work / "sources").symlink_to(work / "absent", target_is_directory=True)
+            self.assert_refused_before_tools(work, "--prepared")
+            (work / "sources").unlink()
+            source = work / batch["path"]
+            source.parent.mkdir(parents=True)
+            source.symlink_to(work / "absent")
+            self.assert_refused_before_tools(work, "--prepared")
+
+    def test_fresh_and_prepared_retries_use_new_private_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tools = root / "bin"
+            tools.mkdir()
+            for name in ("train", "replay_mine", "robustness_probe", "fingerprint_corpus", "model_info"):
+                path = tools / name
+                path.write_bytes(b"binary")
+                path.chmod(0o444)
+            work = root / "work"
+            external = root / "external.bin"
+            external.write_bytes(b"reviewed")
+            external.chmod(0o444)
+            manifest = root / "external.json"
+            manifest.write_text("{}")
+            manifest.chmod(0o444)
+            prepared = {"sources": {"batches": []}, "settings": {"rounds": 1}}
+            with (mock.patch.object(replay, "binaries", return_value=tools),
+                  mock.patch.object(replay, "prepare", return_value=prepared) as prepare,
+                  mock.patch.object(replay, "restated_baselines", return_value={"compact": {}}),
+                  mock.patch.object(replay, "source_sha256", return_value="source"),
+                  mock.patch.object(replay, "select_model", return_value={"selected_sha256": "selected"}),
+                  contextlib.redirect_stderr(io.StringIO())):
+                args = ["--work", str(work), "--only", "compact", "--smoke"]
+                self.assertEqual(replay.main([*args, "--external-corpus", str(external),
+                                              "--external-manifest", str(manifest)]), 0)
+                self.assertEqual(prepare.call_args.args[2:4], (external, manifest))
+                previous = work / "runs" / "run-001"
+                (previous / "unrelated").symlink_to(root / "absent")
+                (work / "source-manifest.json").write_text(json.dumps({"batches": []}))
+                self.assertEqual(replay.main([*args, "--prepared"]), 0)
+                current = work / "runs" / "run-002"
+                self.assertEqual(current.stat().st_mode & 0o777, 0o700)
+                self.assertEqual(work.stat().st_mode & 0o777, 0o700)
+                self.assertEqual((current / "complete").read_bytes(), b"complete\n")
+                self.assertTrue((previous / "unrelated").is_symlink())
+            self.assertEqual(external.read_bytes(), b"reviewed")
 
 
 if __name__ == "__main__":

@@ -361,6 +361,25 @@ replacement do not provide a sandbox against hostile ancestor replacement,
 and readers must not race a writer. Readers use the metadata marker only
 after successful conversion or when reusing an idle, complete output set.
 
+The `build_models.py` and `replay.py` orchestrators create new work roots
+with mode `0700` and reuse only roots with exactly that mode owned by the
+effective user, outside the checkout. They reject symlink components before
+resolution. Existing roots are never chmodded or chowned to pass validation.
+Before building binaries, reading cached corpora, generating data, or training,
+they check planned artifact paths: files must be owned regular files without
+symlinks, extra hard links, or group/other write access; parent directories
+must be owned directories without symlinks or shared write access. Unrelated
+archived outputs are not traversed. External read-only inputs may remain
+outside this policy but must not alias planned outputs.
+
+Baseline cache reuse, metadata-triggered re-extraction, and `--force` retain
+their behavior in valid work trees. Replay validates prepared source paths
+against their declared category, carrier, and round, and allocates a fresh
+`0700` result directory for each attempt; `--prepared` preserves earlier
+attempts. Existing `0755` roots must be migrated to fresh private roots using
+reviewed regular files. The stable-ancestor and single-writer preconditions
+above also apply to these preflight checks.
+
 ### Samples
 
 A sample is the bytes of one input and the set of its labels. A dataset
