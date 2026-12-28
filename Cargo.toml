@@ -57,6 +57,10 @@ name = "score"
 harness = false
 
 [[example]]
+name = "fingerprint_corpus"
+test = true
+
+[[example]]
 name = "train"
 required-features = ["train"]
 
