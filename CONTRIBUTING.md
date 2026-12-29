@@ -102,7 +102,7 @@ index for a complete check. CI uses the runners' preinstalled `rustup` to
 install the pinned toolchain. Native builds and tests use Ubuntu 26.04 on
 x86-64 and Arm64, and `ubuntu-24.04-riscv` on RISC-V. The RISC-V job requires
 access to the [RISE runner service](https://ci.riseproject.dev/docs/getting-started/configure).
-These jobs validate the scaffold on the selected architectures.
+These jobs build and test the library on the selected architectures.
 
 For dependency additions, record the need, alternatives, affected features,
 license and maintenance status, and relevant source or unsafe-code review.
@@ -110,11 +110,23 @@ Review the lockfile delta. Add automated dependency admission and release
 checks as the relevant dependency or release surfaces develop. Describe public
 compatibility changes and any migration steps alongside the affected contract.
 
+## Compatibility in `0.1.x`
+
+Preserve the supported public Rust APIs across stable `0.1.x` releases,
+including APIs behind optional features. Preserve the documented model file
+formats, fingerprint layout compatibility rules, and library version checks.
+A model pinned to an exact library version can still require an explicit
+update to its version requirement when the library changes.
+
+Document changes to bundled models and preset thresholds in the release
+notes, including their effect on scores or decisions. Applications should
+evaluate each upgrade on representative traffic before enforcing decisions.
+
 ## Crates.io Releases
 
 1. Prepare a release PR with one `## X.Y.Z` or `## X.Y.Z-beta.N` heading and
-   its notes in `CHANGELOG.md`. Before the first release, establish the support
-   policy in `SECURITY.md`. Keep `publish = false` in the root manifest and
+   its notes in `CHANGELOG.md`. Check the [support policy](SECURITY.md)
+   and compatibility commitments above. Keep `publish = false` in the root manifest and
    `0.0.0-dev` in that manifest and all three lockfiles. The required
    Robustness regression gate checks every incoming commit and the test merge.
 2. Merge the PR and wait for successful `push` runs on its exact `main` commit
