@@ -18,7 +18,7 @@ permissions:
 
 env:
   # Takes precedence over `rust-toolchain.toml`.
-  RUSTUP_TOOLCHAIN: nightly-2026-11-28
+  RUSTUP_TOOLCHAIN: nightly-2026-12-29
 
 jobs:
   address:
@@ -34,10 +34,9 @@ jobs:
           - arch: x86_64
             runner: ubuntu-26.04
             build_std: -Zbuild-std
-          # On Arm64, any program built with a rebuilt standard library
-          # crashes with SIGSEGV on this nightly, even one without the
-          # crate, so the shipped library is linked. The crate is
-          # instrumented either way.
+          # An Arm64 probe crashed with SIGSEGV on an earlier nightly
+          # when built with a rebuilt standard library. Keep using the
+          # shipped library here and instrument the crate itself.
           - arch: aarch64
             runner: ubuntu-26.04-arm
             build_std: ""

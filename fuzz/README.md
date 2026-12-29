@@ -48,11 +48,11 @@ pins and `cargo-fuzz`. Nothing else in the repository needs them. From the
 repository root:
 
 ```sh
-rustup toolchain install nightly-2026-11-28 --profile minimal
-cargo +nightly-2026-11-28 install cargo-fuzz --version 0.13.2 --locked
+rustup toolchain install nightly-2026-12-29 --profile minimal
+cargo +nightly-2026-12-29 install cargo-fuzz --version 0.13.2 --locked
 cd fuzz
 cargo run --locked --example seed_corpus
-cargo +nightly-2026-11-28 fuzz run --debug-assertions model -- -max_total_time=60
+cargo +nightly-2026-12-29 fuzz run --debug-assertions model -- -max_total_time=60
 ```
 
 `cargo run --example seed_corpus` writes the generated seeds to
@@ -90,7 +90,7 @@ request, or upload it anywhere public. `cargo fuzz` writes crash inputs to
 `artifacts/<target>/`, and this command replays one:
 
 ```sh
-cargo +nightly-2026-11-28 fuzz run --debug-assertions <target> artifacts/<target>/<file>
+cargo +nightly-2026-12-29 fuzz run --debug-assertions <target> artifacts/<target>/<file>
 ```
 
 `.gitignore` keeps `artifacts/`, `corpus/`, and `target/` out of commits,
@@ -131,7 +131,7 @@ the options of the job, for its time or longer:
 cd fuzz
 rm -rf corpus/<target> artifacts/<target>
 cargo run --locked --example seed_corpus
-cargo +nightly-2026-11-28 fuzz run --debug-assertions <target> corpus/<target> -- \
+cargo +nightly-2026-12-29 fuzz run --debug-assertions <target> corpus/<target> -- \
   -seed=<seed> -max_total_time=<seconds> -timeout=10 -rss_limit_mb=2048 -max_len=<max_len>
 sha256sum artifacts/<target>/*
 ```

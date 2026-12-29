@@ -199,12 +199,13 @@ cargo test --locked --features train
 
 AddressSanitizer needs a nightly toolchain, and checks the memory accesses of
 every kernel that the CPU supports. On x86-64, CI also rebuilds the standard
-library with it, which needs `rust-src`. On Arm64 the pinned nightly crashes
-with a rebuilt standard library, so CI leaves out `-Zbuild-std` there:
+library with it, which needs `rust-src`. On Arm64, CI omits `-Zbuild-std`
+because a probe with a rebuilt standard library crashed on an earlier nightly.
+To reproduce the x86-64 check, run
 
 ```sh
-rustup toolchain install nightly-2026-11-28 --profile minimal --component rust-src
-RUSTUP_TOOLCHAIN=nightly-2026-11-28 RUSTFLAGS=-Zsanitizer=address \
+rustup toolchain install nightly-2026-12-29 --profile minimal --component rust-src
+RUSTUP_TOOLCHAIN=nightly-2026-12-29 RUSTFLAGS=-Zsanitizer=address \
   cargo test -Zbuild-std --target x86_64-unknown-linux-gnu --all-features --locked --lib --tests
 ```
 
