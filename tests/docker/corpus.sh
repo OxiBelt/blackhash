@@ -102,15 +102,15 @@ grep -qx 0 /tmp/count
 test ! -s features.x && test ! -s labels.y
 fingerprint_corpus corpus.bin features.x labels.y > /tmp/count
 grep -qx 2 /tmp/count
-sha256sum --check --status expected.sha256
+sha256sum -c expected.sha256 > /dev/null
 
 for malformed in bad-header.bin bad-payload.bin; do
   expect_failure 1 fingerprint_corpus "$malformed" features.x labels.y
-  sha256sum --check --status expected.sha256
+  sha256sum -c expected.sha256 > /dev/null
 done
 expect_failure 2 fingerprint_corpus
 expect_failure 1 fingerprint_corpus missing.bin features.x labels.y
-sha256sum --check --status expected.sha256
+sha256sum -c expected.sha256 > /dev/null
 mkdir nonregular.x
 expect_failure 1 fingerprint_corpus corpus.bin nonregular.x other.y
 test ! -e nonregular.x.meta && test ! -e other.y
@@ -174,7 +174,7 @@ fingerprint_corpus /fixtures/private/corpus.bin \
   /fixtures/private/features.x /fixtures/private/labels.y > /tmp/count
 grep -qx 2 /tmp/count
 cd /fixtures/private
-sha256sum --check --status expected.sha256
+sha256sum -c expected.sha256 > /dev/null
 cmp -s sentinel expected-sentinel
 sha256sum features.x labels.y features.x.meta
 CHECKS

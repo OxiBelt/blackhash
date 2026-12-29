@@ -5,7 +5,7 @@
 # synchronous and the Tokio interface, training and fine-tuning from the
 # command line, and failures on bad input.
 #
-# Usage: tests/docker/e2e.sh [--digests FILE]
+# Usage: tests/docker/e2e.sh [--variant debian|alpine] [--digests FILE]
 #
 # Every container runs without a network or capabilities, on a read-only
 # file system with a small writable `/tmp`. The programs run as unprivileged
@@ -19,13 +19,19 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: tests/docker/e2e.sh [--digests FILE]" >&2
+  echo "usage: tests/docker/e2e.sh [--variant debian|alpine] [--digests FILE]" >&2
   exit 2
 }
 
+variant=debian
 digests=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --variant)
+      [[ ${2:-} == debian || ${2:-} == alpine ]] || usage
+      variant="$2"
+      shift 2
+      ;;
     --digests)
       [[ $# -ge 2 ]] || usage
       digests="$2"
@@ -107,6 +113,15 @@ print(data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0))
 echo "== Toolchain"
 pinned="$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$repo/rust-toolchain.toml")"
 in_image="$(sed -n 's|^ARG RUST_IMAGE=.*/rust:\([0-9.]*\)-.*|\1|p' "$repo/tests/docker/Dockerfile")"
+build_args=()
+if [[ "$variant" == alpine ]]; then
+  rust_image=docker.io/library/rust:1.101.0-alpine3.24@sha256:2f9eeb0e956710d5c1b119d41ce874662fbfa2e53cf9dd05b8e78584c16ab013
+  runtime_image=docker.io/library/alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+  in_image="${rust_image#*:}"
+  in_image="${in_image%%-*}"
+  build_args=(--build-arg "RUST_IMAGE=$rust_image" --build-arg "RUNTIME_IMAGE=$runtime_image")
+  image="${BLACKHASH_E2E_IMAGE:-blackhash-e2e:alpine}"
+fi
 if [[ -z "$pinned" || "$pinned" != "$in_image" ]]; then
   echo "FAIL: the Rust image has $in_image, but rust-toolchain.toml pins $pinned" >&2
   exit 1
@@ -114,7 +129,7 @@ fi
 pass "the Rust image provides the pinned toolchain $pinned"
 
 echo "== Build"
-docker build -f "$repo/tests/docker/Dockerfile" -t "$image" "$repo"
+docker build "${build_args[@]}" -f "$repo/tests/docker/Dockerfile" -t "$image" "$repo"
 
 echo "== Inputs"
 # The payloads of the labeled development attacks, without their labels.
