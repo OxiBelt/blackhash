@@ -6,7 +6,10 @@
 for malformed content and escape attempts using SIMD fingerprinting. The
 [design document](docs/design.md) states the contracts that findings are
 assessed against. `main` is the development branch for triage and fixes.
-Release support and backport commitments will be established before publication.
+Starting with the publication of `0.1.0`, only the latest stable release
+receives security support. Maintainers develop fixes on `main` and ship
+applicable fixes in a new stable release. Prereleases and superseded releases
+receive no backports. Upgrade to the latest stable release to receive fixes.
 
 Review repository code, documentation, dependencies, and build or CI
 configuration when they affect safety or integrity in real use.
@@ -32,8 +35,8 @@ Findings are assessed against it and against these requirements:
 Assess findings using demonstrated reachability, attacker control, required
 platform or configuration, and impact. Relevant impacts include memory safety
 violations, input-triggered process failure or resource exhaustion, and
-behavior that violates an established detection contract. Current checks
-exercise the scaffold. Evaluate each runtime boundary when it is implemented.
+behavior that violates an established detection contract. The threat model
+records the checks and remaining limits for each runtime boundary.
 
 ## Reporting a Vulnerability
 
