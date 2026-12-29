@@ -172,34 +172,30 @@ the [threat model](../docs/threat-model.md). Alternatives considered:
 ### Lock File
 
 `fuzz/Cargo.lock` holds these crates from crates.io, each with its
-checksum. Licenses were read from the `Cargo.toml` of each crate's source
-and match crates.io. Publication dates and newest versions were read from
-the crates.io API on 2026-11-29.
+checksum. Licenses come from each crate's `Cargo.toml`. Publication dates,
+yank status and newest versions come from the crates.io index as of
+2026-12-29.
 
 | Crate | Version | License | Published | Newest | Built on x86-64 Linux |
 | --- | --- | --- | --- | --- | --- |
 | `libfuzzer-sys` | 0.4.13 | (MIT OR Apache-2.0) AND NCSA | 2026-06-04 | 0.4.13 | Yes, linked into the targets |
 | `arbitrary` | 1.5.0 | MIT OR Apache-2.0 | 2026-10-06 | 1.5.0 | Yes, linked into the targets |
-| `cc` | 1.12.0 | MIT OR Apache-2.0 | 2026-11-27 | 1.12.0 | Yes, in the build script of `libfuzzer-sys` |
-| `find-msvc-tools` | 0.1.16 | MIT OR Apache-2.0 | 2026-11-27 | 0.1.16 | Yes, in the build script |
-| `jobserver` | 0.1.35 | MIT OR Apache-2.0 | 2026-07-06 | 0.1.35 | Yes, in the build script |
-| `libc` | 0.2.191 | MIT OR Apache-2.0 | 2026-10-16 | 0.2.191 | Yes, in the build script |
+| `cc` | 1.16.0 | MIT OR Apache-2.0 | 2026-12-25 | 1.16.0 | Yes, in the build script of `libfuzzer-sys` |
+| `find-msvc-tools` | 0.1.18 | MIT OR Apache-2.0 | 2026-12-11 | 0.1.18 | Yes, in the build script |
+| `jobserver` | 0.1.36 | MIT OR Apache-2.0 | 2026-12-16 | 0.1.36 | Yes, in the build script |
+| `libc` | 0.2.192 | MIT OR Apache-2.0 | 2026-12-20 | 0.2.192 | Yes, in the build script |
 | `shlex` | 2.0.1 | MIT OR Apache-2.0 | 2026-05-17 | 2.0.1 | Yes, in the build script |
-| `getrandom` | 0.4.3 | MIT OR Apache-2.0 | 2026-06-17 | 0.4.3 | No, `jobserver` uses it on Windows |
+| `getrandom` | 0.4.4 | MIT OR Apache-2.0 | 2026-12-07 | 0.4.4 | No, `jobserver` uses it on Windows |
 | `cfg-if` | 1.0.5 | MIT OR Apache-2.0 | 2026-09-16 | 1.0.5 | No, through `getrandom` |
-| `r-efi` | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | 2026-02-03 | 7.2.0 | No, `getrandom` uses it on UEFI |
+| `r-efi` | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | 2026-11-13 | 7.2.0 | No, `getrandom` uses it on UEFI |
 
 `cargo tree --locked -e normal,build` lists the crates built on x86-64
 Linux, and `--target all` adds the last three. Every license allows use as
 test tooling. The README of `libfuzzer-sys` states that the libFuzzer
 sources that it bundles from LLVM are under the NCSA license, and the rest
-of it under MIT or Apache-2.0. None
-of the versions was yanked, and all but `r-efi` are the newest release.
-`cc` 1.12.0 and `find-msvc-tools` 0.1.16 were two days old when they were
-locked. Whether any of these versions has a RustSec advisory was not
-checked: neither `cargo audit` nor the advisory database was reachable
-where this review ran. Run `cargo audit --file fuzz/Cargo.lock` before
-relying on it.
+of it under MIT or Apache-2.0. All ten versions were current and unyanked
+at the time of the update. This refresh did not include a RustSec advisory check.
+Run `cargo audit --file fuzz/Cargo.lock` before relying on it.
 
 ### Unsafe Code
 
