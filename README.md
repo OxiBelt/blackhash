@@ -21,6 +21,30 @@ present, in this order:
 | AArch64 | SVE with I8MM, NEON with I8MM, NEON with DotProd, NEON, scalar |
 | RISC-V 64 | Zvdot4a8i (experimental and never detected, see the design document), RVV 1.0, scalar |
 
+## Installation
+
+For the stable release, use Rust 1.100.0 or later on Linux. Once
+`0.1.0` is published, add this dependency to `Cargo.toml`:
+
+```toml
+[dependencies]
+blackhash = "0.1.0"
+```
+
+The examples below use the stable dependency. To try a checkout before
+publication, use a local path to that checkout for every `blackhash`
+dependency, including build dependencies. Git checkouts use `0.0.0-dev`.
+
+Scoring and detection need no optional features. Enable `tokio` for async
+I/O, `train` for training, `build` for build-script training (includes
+`train`), or `evasion` for offline model evaluation.
+
+When upgrading from `0.1.0-beta.2`, change the dependency version in each
+manifest. A model requiring `^0.1.0-beta.2` accepts `0.1.0`, while one
+requiring `=0.1.0-beta.2` does not. Check custom models with the target
+library before deployment. See the [compatibility commitments](CONTRIBUTING.md#compatibility-in-01x)
+and [security support policy](SECURITY.md#scope-and-support).
+
 ## Usage
 
 A `Detector` decides an input in one call. It pairs a model with a
@@ -286,7 +310,7 @@ hold a runtime worker. Their results equal those of the synchronous items.
 
 ```toml
 [dependencies]
-blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["tokio"] }
+blackhash = { version = "0.1.0", features = ["tokio"] }
 # The runtime stays the application's own dependency.
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "io-util"] }
 ```
@@ -399,7 +423,7 @@ on your own labeled samples without any other tool or dependency:
 
 ```toml
 [dependencies]
-blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["train"] }
+blackhash = { version = "0.1.0", features = ["train"] }
 ```
 
 ```rust
@@ -486,10 +510,10 @@ code. In `Cargo.toml`:
 
 ```toml
 [dependencies]
-blackhash = { git = "https://github.com/OxiBelt/blackhash" }
+blackhash = "0.1.0"
 
 [build-dependencies]
-blackhash = { git = "https://github.com/OxiBelt/blackhash", features = ["build"] }
+blackhash = { version = "0.1.0", features = ["build"] }
 
 # Cargo compiles build dependencies without optimization by default, which
 # makes training about 20 times slower.
