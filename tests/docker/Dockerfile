@@ -10,7 +10,7 @@
 # pin, and the build fails when the image lacks the pinned toolchain, since
 # `RUSTUP_AUTO_INSTALL=0` keeps `rustup` from installing one. Both images
 # are pinned by the digest of their multi-platform index.
-ARG RUST_IMAGE=docker.io/library/rust:1.100.0-slim-trixie@sha256:24516ae4487ab804e3db145c93f7240e58e225587ab9b7c62ea31a218727bf67
+ARG RUST_IMAGE=docker.io/library/rust:1.101.0-slim-trixie@sha256:dd77d35fe86fff5409f650e7af7a216f5d9aa7b13ce1f28d2c964335b6aacb4c
 ARG RUNTIME_IMAGE=docker.io/library/debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 FROM ${RUST_IMAGE} AS build
