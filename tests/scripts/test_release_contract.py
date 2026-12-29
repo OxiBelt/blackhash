@@ -1,4 +1,6 @@
 import importlib.util
+import io
+import json
 import os
 import subprocess
 import tempfile
@@ -142,6 +144,56 @@ class ReleaseModelTests(unittest.TestCase):
 
 
 class RegistryTests(unittest.TestCase):
+    digest = "a" * 64
+    version = {"name": "blackhash", "vers": "1.2.3", "cksum": digest, "yanked": False}
+
+    def run_registry(self, action):
+        with patch("sys.argv", ["release_registry.py", action, "1.2.3", self.digest]), \
+                patch("sys.stdout", new_callable=io.StringIO) as out, \
+                patch("sys.stderr", new_callable=io.StringIO) as err:
+            status = release_registry.main()
+        return status, out.getvalue(), err.getvalue()
+
+    def test_check_skips_identical_version_at_blackhash_index_path(self):
+        url = "https://index.crates.io/bl/ac/blackhash"
+        with patch.object(release_registry.urllib.request, "urlopen") as urlopen:
+            response = urlopen.return_value.__enter__.return_value
+            response.status = 200
+            response.geturl.return_value = url
+            response.read.return_value = json.dumps(self.version).encode()
+            result = self.run_registry("check")
+            self.assertEqual(urlopen.call_args.args[0].full_url, url)
+            self.assertEqual(result, (0, "publish=false\n", ""))
+
+    def test_check_requests_upload_for_missing_version(self):
+        with patch.object(release_registry, "entries", return_value=[]):
+            self.assertEqual(self.run_registry("check"), (0, "publish=true\n", ""))
+
+    def test_rejects_yanked_or_conflicting_version_without_retry(self):
+        for action in ("check", "verify"):
+            for change in ({"yanked": True}, {"cksum": "b" * 64}):
+                with self.subTest(action=action, change=change), \
+                        patch.object(release_registry, "entries", return_value=[self.version | change]), \
+                        patch.object(release_registry.time, "sleep") as sleep:
+                    status, out, err = self.run_registry(action)
+                    self.assertEqual((status, out), (1, ""))
+                    self.assertIn("checksum", err)
+                    sleep.assert_not_called()
+
+    def test_verify_waits_for_matching_version(self):
+        with patch.object(release_registry, "entries", side_effect=[[], [self.version]]), \
+                patch.object(release_registry.time, "sleep") as sleep:
+            self.assertEqual(self.run_registry("verify"), (0, "", ""))
+            sleep.assert_called_once()
+
+    def test_verify_fails_when_version_never_appears(self):
+        with patch.object(release_registry, "entries", return_value=[]) as entries, \
+                patch.object(release_registry.time, "sleep"):
+            status, out, err = self.run_registry("verify")
+            self.assertEqual((status, out), (1, ""))
+            self.assertIn("did not appear", err)
+            self.assertEqual(entries.call_count, 8)
+
     def test_only_official_404_means_absent_crate(self):
         for url, status in ((release_registry.INDEX_URL, 404), (release_registry.INDEX_URL, 503),
                             ("https://example.org/index", 404)):

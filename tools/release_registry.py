@@ -9,7 +9,7 @@ import time
 import urllib.error
 import urllib.request
 
-INDEX_URL = "https://index.crates.io/st/ri/blackhash"
+INDEX_URL = "https://index.crates.io/bl/ac/blackhash"
 MAX_INDEX_BYTES = 4 * 1024 * 1024
 
 

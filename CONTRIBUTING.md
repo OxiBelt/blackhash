@@ -136,8 +136,8 @@ evaluate each upgrade on representative traffic before enforcing decisions.
 3. Review the automatic draft, then publish it to start the upload. Its title
    is the version, its prerelease flag matches the tag, and its notes match
    the tagged changelog. For the first release, complete the bootstrap below
-   before publishing the draft. Use **Re-run all jobs** for transient failures
-   so the workflow rechecks CI and release metadata on the original tag.
+   before publishing the draft. For transient preflight or publication failures,
+   use **Re-run all jobs** to recheck CI and release metadata on the original tag.
 
 The `crates-io` environment allows only version tags matching
 `[0-9]*.[0-9]*.[0-9]*`. Publishing the GitHub Release is the approval. Keep
@@ -146,10 +146,17 @@ stages the tag version and `publish = ["crates-io"]` in a disposable detached
 worktree and restates the embedded models for the exact release version. It
 checks model parameters and golden scores against the tagged sources and
 packages with `--allow-dirty`. The development tree retains the robustness
-baselines. The publisher consumes the preflight model artifact, reproduces
-the package checksum before authenticating, and checks the official crates.io
-index after upload. An existing unyanked version with the same checksum is
-success. A yanked version or checksum conflict needs investigation.
+baselines. The `publish` job consumes the preflight model artifact and reproduces
+the package checksum before authenticating. It skips authentication and upload
+if the official crates.io index already lists an unyanked version with the
+same checksum.
+
+After `publish` succeeds, the read-only `verify` job checks the indexed version
+against the preflight checksum and confirms that it is not yanked. This check
+runs even when the upload was skipped. If index propagation is delayed, rerun
+only **Verify published crate**. If verification fails, the workflow reports
+failure and the uploaded crate remains published. Investigate a yanked version
+or checksum conflict before retrying.
 
 For the first authorized upload, use a clean Linux checkout of the exact tag
 with the canonical `origin` and its current `origin/main` ref. Set `version` to
