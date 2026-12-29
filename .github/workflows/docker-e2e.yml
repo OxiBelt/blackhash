@@ -1,9 +1,9 @@
 name: Docker end-to-end checks
 
 # Builds the image of `tests/docker/Dockerfile` from a clean copy of the
-# repository and runs `tests/docker/e2e.sh` on each native architecture.
+# repository and runs `tests/docker/e2e.sh` on Debian and Alpine.
 # Scores and trained models must not depend on the CPU, so the last job
-# compares the digests of the outputs of every architecture.
+# compares the digests of the outputs across both architectures and distributions.
 
 on:
   push:
@@ -16,13 +16,17 @@ permissions:
 
 jobs:
   e2e:
-    name: Docker end-to-end (${{ matrix.arch }})
+    name: Docker end-to-end (${{ matrix.arch }}${{ matrix.suffix }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
+        arch: [x86_64, aarch64]
+        variant: [debian, alpine]
         include:
+          - variant: alpine
+            suffix: ', Alpine'
           - arch: x86_64
             runner: ubuntu-26.04
           - arch: aarch64
@@ -47,13 +51,14 @@ jobs:
       - name: Build the image and run the end-to-end checks
         env:
           ARCH: ${{ matrix.arch }}
-        run: tests/docker/e2e.sh --digests "digests-$ARCH.txt"
+          VARIANT: ${{ matrix.variant }}
+        run: tests/docker/e2e.sh --variant "$VARIANT" --digests "digests-$VARIANT-$ARCH.txt"
 
       - name: Upload the digests of the outputs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: digests-${{ matrix.arch }}
-          path: digests-${{ matrix.arch }}.txt
+          name: digests-${{ matrix.variant }}-${{ matrix.arch }}
+          path: digests-${{ matrix.variant }}-${{ matrix.arch }}.txt
           if-no-files-found: error
           retention-days: 7
 
@@ -71,10 +76,9 @@ jobs:
 
       - name: Compare the digests
         run: |
-          ls digests-*.txt
-          if diff -u digests-x86_64.txt digests-aarch64.txt; then
-            echo "$(wc -l < digests-x86_64.txt) outputs are the same on x86-64 and Arm64"
-          else
-            echo "Some outputs differ between x86-64 and Arm64" >&2
-            exit 1
-          fi
+          reference=digests-debian-x86_64.txt
+          test -s "$reference"
+          for file in digests-debian-aarch64.txt digests-alpine-{x86_64,aarch64}.txt; do
+            diff -u "$reference" "$file"
+          done
+          echo "$(wc -l < "$reference") outputs match on Debian and Alpine on x86-64 and Arm64"

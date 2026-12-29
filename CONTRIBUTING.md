@@ -62,11 +62,20 @@ The end-to-end check builds the image of `tests/docker/Dockerfile` from the
 working tree and runs the dependent crate and the examples in containers
 without a network, as a user without privileges, on a read-only file system.
 It needs Docker and Python 3. The Rust image provides the toolchain that
-`rust-toolchain.toml` pins, and the script fails when the two differ, so move
-both together:
+`rust-toolchain.toml` pins, and the script fails when the two differ, so update
+the Debian and Alpine builder pins together with the toolchain. The default
+uses Debian with glibc. The Alpine variant builds and runs with musl.
+To reproduce the comparison on one architecture, run
 
 ```sh
-tests/docker/e2e.sh
+(
+  set -e
+  work="$(mktemp -d)"
+  trap 'rm -r "$work"' EXIT
+  tests/docker/e2e.sh --digests "$work/debian.txt"
+  tests/docker/e2e.sh --variant alpine --digests "$work/alpine.txt"
+  diff -u "$work/debian.txt" "$work/alpine.txt"
+)
 ```
 
 The corpus-converter checks also use a disposable Docker volume and two
@@ -166,7 +175,7 @@ Each workflow in `.github/workflows/` has one purpose:
 | `check.yml` | Documentation, formatting, Clippy, Rust documentation, and native builds and tests on x86-64, Arm64, and RISC-V. | Pinned |
 | `toolchains.yml` | Builds and tests with the minimum supported version, stable, beta, and nightly, and each feature on its own. | Each named one |
 | `targets.yml` | Clippy for other Linux targets, tests on 32-bit x86, and compile-time refusal of Linux s390x, macOS, and Windows. | Pinned |
-| `docker-e2e.yml` | `tests/docker/e2e.sh` on x86-64 and Arm64, and that both give the same scores and models. | Pinned, in the Rust image |
+| `docker-e2e.yml` | `tests/docker/e2e.sh` on Debian and Alpine on x86-64 and Arm64, with identical scores and models across all four jobs. | Pinned, in the Rust image |
 | `sanitizers.yml` | The tests and the kernel self-test under AddressSanitizer on x86-64 and Arm64. | A nightly of a pinned date |
 | `fuzz.yml` | The targets of [`fuzz/`](fuzz/README.md) with AddressSanitizer on x86-64, 60 seconds each on a pull request that changes code, models, or the fuzz project, and 600 weekly, and their harnesses over their seeds. | The nightly of `sanitizers.yml`, and pinned for the harnesses |
 | `robustness.yml` | An always-present PR regression gate with bounded fixed-cohort measurements, optional PR-supplied models, and replay smoke candidates on x86-64 and Arm64, plus a conditional exact overlap audit. A full fixed-cohort gate and rotating measurement run weekly and on demand; trusted main also summarizes up to 90 days of aggregate history. Reports and artifacts contain aggregate counts only. | Pinned |
